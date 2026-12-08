@@ -2,7 +2,8 @@
 <!-- =====================================================================
      DOCUMENTO CONTROLADO (ISO 9001 · 7.5) — KNG-CARR-PUB
      Sistema: Carregamento ao vivo — link único para todas as bases (?base=SMG15)
-     Versão: 2.12.1 · Data: 2026-12-08 — trocar a gravidade (crítico ↔ regular) atualiza a tela na hora (prazo × pausa).
+     Versão: 2.12.2 · Data: 2026-12-08 — auditoria em todas as bases, sem planilha (o mesmo dado do Dispatcher; worker-kangu 2.67).
+     2.12.1 — trocar a gravidade (crítico ↔ regular) atualiza a tela na hora (prazo × pausa).
      2.12.0 — auditoria pelo celular ligado ao acesso do Dispatcher (sem nome e PIN); auditoria pela
      placa da rota de hoje (motorista com vários carros; precisa do worker-kangu 2.66).
      2.11.0 — Hora-Hora e Fechamento iguais aos da Torre (o mesmo texto, desenhado como no
@@ -752,7 +753,7 @@ function renderAuditoria(){
   // v1.9.72: a mensagem antiga ("Use o Dispatcher") dava a entender que a auditoria por aqui
   // dependia do Dispatcher estar aberto — o contrário do que ele faz. É só uma configuração no Cloudflare
   // (feita uma vez pelo responsável); depois de configurada, funciona por aqui sem Dispatcher nenhum.
-  if(st.auditIndisponivel){ $('kpis').innerHTML = ''; cont.innerHTML = '<div class="empty">A auditoria de veículos ainda não foi habilitada pra essa base por aqui.<br>Isso é uma configuração única do responsável (não precisa do Dispatcher aberto) — peça pra ele habilitar.</div>'; return; }
+  if(st.auditIndisponivel){ $('kpis').innerHTML = ''; cont.innerHTML = '<div class="empty">A auditoria de veículos ainda não está disponível por aqui.<br>O servidor do Dispatcher precisa ser atualizado (worker-kangu 2.67 ou mais novo) — avise o responsável.</div>'; return; }
   // v1.9.74: erro real (não "não configurada") — antes ficava preso em "carregando" pra sempre; agora
   // mostra o motivo (o worker já manda status HTTP + pista do que é) e continua tentando sozinho.
   if(st.auditErro && !st.audit){ $('kpis').innerHTML = ''; cont.innerHTML = '<div class="empty">⚠️ Não consegui buscar a auditoria agora.<br><small style="color:var(--c-muted)">' + esc(st.auditErro) + '</small><br>Tentando de novo sozinho a cada atualização.</div>'; return; }
@@ -769,7 +770,7 @@ function renderAuditoria(){
   if(!lista.length){
     const total = st.audit.totalFrota || 0;
     cont.innerHTML = '<div class="empty">Nenhum motorista com rota no carregamento de hoje pra auditar ainda.' +
-      (total ? ('<br><small>(' + total + ' veículo' + (total > 1 ? 's' : '') + ' cadastrado' + (total > 1 ? 's' : '') + ' na base — aparecem aqui quando entrarem no carregamento de hoje.)</small>') : '') + '</div>';
+      (total ? ('<br><small>(' + total + ' veículo' + (total > 1 ? 's' : '') + ' com auditoria registrada na base — aparecem aqui quando entrarem no carregamento de hoje.)</small>') : '') + '</div>';
     return;
   }
   if(!vis.length){ cont.innerHTML = '<div class="empty">Nada nesse filtro.</div>'; return; }
@@ -965,7 +966,7 @@ const TOUR_PASSOS = [
   { sel:'#tabAuditoria', titulo:'Auditoria de veículos', texto:'Aqui é o fluxo que você perguntou se é confiável. Cada veículo com rota hoje aparece com sua situação.', acao:() => { st.vista = 'auditoria'; render(); } },
   { sel:'#conteudo', titulo:'Situação de cada veículo', texto:'Estes são os 4 estados possíveis — nunca auditado, em dia, prazo vencido e pausado — com um exemplo fictício de cada um, pra você ver todos de uma vez.' },
   { sel:'#sheetAudit .sheet__panel', titulo:'Checklist de auditoria', texto:'Ao clicar em "🔍 Auditar", abre esse checklist item por item. Marcar algo como "Não conforme" pede a gravidade: Regular (dá um prazo pra regularizar) ou Crítico (pausa o motorista na hora).', acao:() => auditAbrir('DEMO-0001', 'Ana Fictícia'), espera:80 },
-  { sel:'#auditOperador', titulo:'Quem está auditando', texto:'Esse campo é a resposta pro ponto mais importante do relatório de conformidade: ele grava QUEM fez a auditoria, junto com o resto do registro na planilha. Sem ele, só dava pra provar "a base tal auditou", nunca "a pessoa tal".' },
+  { sel:'#auditOperador', titulo:'Quem está auditando', texto:'Esse campo é a resposta pro ponto mais importante do relatório de conformidade: ele grava QUEM fez a auditoria, junto com o resto do registro no servidor. Sem ele, só dava pra provar "a base tal auditou", nunca "a pessoa tal".' },
   { sel:'#auditPin', titulo:'PIN da base', texto:'Só quem tem o PIN da base consegue registrar ou pausar — ver a situação continua livre pra qualquer um. No modo demonstração, o PIN é sempre 0000.' },
   { titulo:'Fim do tour', texto:'Isso foi só a demonstração — nenhum dado real foi tocado. Pode continuar clicando à vontade, ou sair quando quiser pelo aviso azul no topo ou pelo link no rodapé.', acao:() => { const sh = $('sheetAudit'); if(sh) sh.classList.remove('sheet--open'); } }
 ];
