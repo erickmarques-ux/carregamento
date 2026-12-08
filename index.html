@@ -2,7 +2,8 @@
 <!-- =====================================================================
      DOCUMENTO CONTROLADO (ISO 9001 · 7.5) — KNG-CARR-PUB
      Sistema: Carregamento ao vivo — link único para todas as bases (?base=SMG15)
-     Versão: 2.12.0 · Data: 2026-12-08 — auditoria pelo celular ligado ao acesso do Dispatcher (sem nome e PIN); auditoria pela
+     Versão: 2.12.1 · Data: 2026-12-08 — trocar a gravidade (crítico ↔ regular) atualiza a tela na hora (prazo × pausa).
+     2.12.0 — auditoria pelo celular ligado ao acesso do Dispatcher (sem nome e PIN); auditoria pela
      placa da rota de hoje (motorista com vários carros; precisa do worker-kangu 2.66).
      2.11.0 — Hora-Hora e Fechamento iguais aos da Torre (o mesmo texto, desenhado como no
      WhatsApp); demonstração com o texto gerado pela Torre; versão de teste (a página em …/teste/ mostra a faixa TESTE).
@@ -1048,7 +1049,9 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-acao="audit-sev"]'); if(!el) return;
   const i = parseInt(el.dataset.i, 10);
-  if(_auditAtual && _auditAtual.itens[i]) _auditAtual.itens[i].critico = el.value === 'critico';
+  // v2.12.1: "quando mudo de crítico pra regular, não mostra" — a gravidade mudava por dentro, mas a tela (prazo × dias de pausa,
+  // o aviso e o botão) só redesenhava ao tocar num item
+  if(_auditAtual && _auditAtual.itens[i]){ _auditAtual.itens[i].critico = el.value === 'critico'; auditRenderSheet(); }
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ $('sheetPriv').classList.remove('sheet--open'); $('sheetAudit').classList.remove('sheet--open'); tourFechar(); } });
 let _buscaT = null; $('busca').addEventListener('input', () => { clearTimeout(_buscaT); _buscaT = setTimeout(render, 150); });
