@@ -2,7 +2,11 @@
 <!-- =====================================================================
      DOCUMENTO CONTROLADO (ISO 9001 · 7.5) — KNG-CARR-PUB
      Sistema: Carregamento ao vivo — link único para todas as bases (?base=SMG15)
-     Versão: 2.10.0 · Data: 2026-12-05 — "Ver no Logistics" em cada rota e alerta (abre a rota no Logistics do celular).
+     Versão: 2.12.0 · Data: 2026-12-08 — auditoria pelo celular ligado ao acesso do Dispatcher (sem nome e PIN); auditoria pela
+     placa da rota de hoje (motorista com vários carros; precisa do worker-kangu 2.66).
+     2.11.0 — Hora-Hora e Fechamento iguais aos da Torre (o mesmo texto, desenhado como no
+     WhatsApp); demonstração com o texto gerado pela Torre; versão de teste (a página em …/teste/ mostra a faixa TESTE).
+     2.10.0 — "Ver no Logistics" em cada rota e alerta (abre a rota no Logistics do celular).
      2.9.0 — Dispatcher no celular: Operação (rotas, alertas, Hora-Hora, Fechamento) com entrada
      por código pessoal; navegação embaixo; acabamento novo
      Controlador (LGPD): Ebazar.com.br Ltda. (Mercado Livre) — operação Kangu
@@ -258,6 +262,17 @@ body{ padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
 .op-graf .bx{ fill:#3b82f6; } .op-graf .ln{ fill:none; stroke:var(--c-brand-2); stroke-width:2.5; } .op-graf .gx{ fill:var(--c-dim); font:600 10px var(--font); text-anchor:middle; } .op-graf .gl{ stroke:#20242c; }
 .op-txt{ white-space:pre-wrap; font:500 .86rem/1.45 ui-monospace,Menlo,Consolas,monospace; background:var(--c-bg2); border:1px solid var(--c-border); border-radius:var(--r-md); padding:12px; max-height:52vh; overflow:auto; }
 .op-bts{ display:flex; gap:8px; margin-top:10px; }
+/* v2.11.0: Hora-Hora e Fechamento como na Torre — a mesma prévia do WhatsApp (negrito, itálico, bloco de números) */
+.wa-fundo{ background:#0b141a; border-radius:var(--r-md); padding:14px 10px; }
+.wa-bolha{ background:#005c4b; color:#e9edef; border-radius:10px 2px 10px 10px; padding:10px 12px 12px; margin:0 0 0 auto; max-width:520px;
+  font:400 .86rem/1.45 'Inter',-apple-system,'Segoe UI',Roboto,sans-serif; word-wrap:break-word; box-shadow:0 1px .5px rgba(0,0,0,.25); }
+.wa-bolha b{ font-weight:700; color:#fff; } .wa-bolha i{ color:#c7d5dc; }
+.wa-bolha .rw-mono{ font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace; font-size:.8rem; white-space:pre; overflow-x:auto; background:rgba(0,0,0,.14); border-radius:6px; padding:6px 8px; margin:4px 0; line-height:1.5; }
+.op-nota{ margin:8px 2px 0; color:var(--c-dim); font-size:.76rem; line-height:1.4; }
+.op-fst{ display:inline-flex; align-items:center; gap:6px; margin:0 0 10px; padding:6px 12px; border-radius:999px; background:var(--c-surface); border:1px solid var(--c-border); color:var(--c-muted); font:700 .8rem var(--font); }
+/* v2.11.0: versão de teste — nunca confundir com a produção */
+.teste-faixa{ background:repeating-linear-gradient(135deg,#7c3aed 0 14px,#6d28d9 14px 28px); color:#fff; text-align:center; font:800 .72rem var(--font); letter-spacing:.06em; padding:5px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.topbar__teste{ display:inline-block; margin-left:6px; padding:2px 8px; border-radius:var(--r-pill); background:#7c3aed; color:#fff; font-size:.66rem; font-weight:900; letter-spacing:.06em; vertical-align:2px; }
 .op-bts button{ flex:1; min-height:46px; border-radius:var(--r-md); border:1px solid var(--c-border); background:var(--c-surface2); color:var(--c-text); font:700 .9rem var(--font); }
 .op-bts .pri{ background:var(--g-brand); color:var(--c-on-brand); border-color:transparent; }
 .op-login{ max-width:420px; margin:6vh auto 0; text-align:center; }
@@ -281,9 +296,10 @@ body{ padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
+<div class="teste-faixa" id="testeFaixa" hidden>🧪 VERSÃO DE TESTE · produção no link de sempre</div>
 <header class="topbar">
   <div class="topbar__brand">
-    <h1 class="topbar__title"><span id="titTxt">Carregamento <em>ao vivo</em></span><span class="topbar__base" id="tagBase" hidden></span></h1>
+    <h1 class="topbar__title"><span id="titTxt">Carregamento <em>ao vivo</em></span><span class="topbar__base" id="tagBase" hidden></span><span class="topbar__teste" id="tagTeste" hidden>TESTE</span></h1>
     <div class="live" id="live" role="status" aria-live="polite"><span class="live__dot" aria-hidden="true"></span><span id="liveTxt">conectando…</span></div>
   </div>
   <button type="button" class="lite-chip" data-acao="lite" title="Modo leve ligado (internet fraca). Toque para desligar.">📶 leve</button>
@@ -760,6 +776,13 @@ function renderAuditoria(){
 }
 function auditPrazoPadrao(){ const d = new Date(); d.setDate(d.getDate() + 3); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
 let _auditAtual = null;   // { placa, motorista, itens:[{id,label,critico,ok}] }
+// v2.12.0: "já está conectado com o código, podia tirar o PIN e o nome" — com o celular ligado ao acesso do Dispatcher (código
+// de 6 números), a auditoria vai com a sessão: quem audita é o dono do acesso e o PIN não é pedido. Se o servidor não aceitar
+// a sessão (worker antigo ou acesso desligado), a tela volta a pedir nome e PIN.
+let _auditPinForcado = false;
+function auditPeloCelular(){ return !DEMO && !_auditPinForcado && typeof OP !== 'undefined' && !!OP.tok; }
+function auditQuemHtml(){ return '<div class="afield"><label>Quem está auditando</label><div style="padding:12px 14px;border:1px solid var(--c-line,#2a3345);border-radius:12px;font-weight:700">🔒 ' + esc(OP.nome || 'você') + ' <small style="font-weight:500;color:var(--c-muted)">· celular ligado ao seu acesso do Dispatcher — sem PIN</small></div></div>'; }
+function auditSessaoRecusada(){ _auditPinForcado = true; toastLongo('Seu acesso não foi aceito agora — confirme com o seu nome e o PIN da base desta vez.'); }
 function auditAbrir(placa, motorista){
   const base = (st.audit && st.audit.itensConfig && st.audit.itensConfig.length) ? st.audit.itensConfig : auditItensPadrao();
   _auditAtual = { placa, motorista, itens: base.map(it => ({ id: it.id, label: it.label, critico: !!it.critico, ok: true })) };
@@ -791,8 +814,9 @@ function auditRenderSheet(){
   // v1.9.81: "Seu nome" — sem isso, a planilha só sabia QUE BASE auditou (o PIN é compartilhado),
   // nunca QUEM. O campo "operador" já existia na planilha (AUDIT_COLS); só nunca tinha sido
   // preenchido pela página pública. Fica salvo neste aparelho (ls) só pra não digitar de novo.
+  if(auditPeloCelular()) h += auditQuemHtml(); else {
   h += '<div class="afield"><label>Seu nome (quem está auditando)</label><input id="auditOperador" placeholder="Nome e sobrenome" value="' + esc(ls.get(CHAVE_OPERADOR, '')) + '"></div>';
-  h += '<div class="afield"><label>PIN da base (confirma que você pode registrar)</label><input id="auditPin" type="password" inputmode="numeric" placeholder="' + (DEMO ? '0000 (demonstração)' : 'PIN') + '"></div>';
+  h += '<div class="afield"><label>PIN da base (confirma que você pode registrar)</label><input id="auditPin" type="password" inputmode="numeric" placeholder="' + (DEMO ? '0000 (demonstração)' : 'PIN') + '"></div>'; }
   h += !nc.length ? ('<p style="color:var(--c-ok-2);font-weight:700">✅ Tudo conforme — próxima auditoria em ' + intervalo + ' dias.</p>')
     : critico ? '<p style="color:var(--c-bad-2);font-weight:700">⏸ Crítico — vai pausar o motorista imediatamente até regularizar.</p>'
     : '<p style="color:var(--c-brand-2);font-weight:700">🟠 Não conforme (regular) — dá um prazo pro motorista regularizar.</p>';
@@ -804,7 +828,7 @@ function auditRenderSheet(){
 // nenhum; agora volta { semRede:true } e a tela diz que NÃO registrou. (2) toque duplo no botão mandava 2
 // registros (2 auditorias, 2 pausas): enquanto um envio está em andamento, o segundo é ignorado.
 let _auditEnviando = false;
-async function auditEnviar(acao, payload, pin){
+async function auditEnviar(acao, payload, pin, token){
   if(_auditEnviando) return { emAndamento:true };
   _auditEnviando = true;
   try{
@@ -813,7 +837,7 @@ async function auditEnviar(acao, payload, pin){
     try{
       r = await fetch(CFG.WORKER + '/auditoria?base=' + encodeURIComponent(BASE), {
         method:'POST', credentials:'omit', headers:{ 'content-type':'application/json' },
-        body: JSON.stringify({ acao, pin, payload })
+        body: JSON.stringify(token ? { acao, token, payload } : { acao, pin, payload })
       });
     }catch(_){ return { semRede:true }; }
     let j = null; try{ j = await r.json(); }catch(_){}
@@ -848,19 +872,21 @@ async function auditRegistrar(){
   if(!_auditAtual) return;
   const nc = _auditAtual.itens.filter(it => !it.ok);
   const critico = nc.some(it => it.critico);
-  const operadorEl = $('auditOperador'), operador = (operadorEl ? operadorEl.value : '').trim();
+  const cel = auditPeloCelular();
+  const operadorEl = $('auditOperador'), operador = cel ? (OP.nome || 'Dispatcher (celular)') : (operadorEl ? operadorEl.value : '').trim();
   if(!operador){ toast('Digite seu nome pra confirmar quem está auditando.'); return; }
-  const pinEl = $('auditPin'), pin = (pinEl ? pinEl.value : '').trim();
-  if(!pin){ toast('Digite o PIN da base pra confirmar.'); return; }
-  ls.set(CHAVE_OPERADOR, operador);
+  const pinEl = $('auditPin'), pin = cel ? '' : (pinEl ? pinEl.value : '').trim();
+  if(!cel && !pin){ toast('Digite o PIN da base pra confirmar.'); return; }
+  if(!cel) ls.set(CHAVE_OPERADOR, operador);
   const payload = { placa: _auditAtual.placa, motorista: _auditAtual.motorista, itens: _auditAtual.itens, operador, observacao: (($('auditObs') || {}).value || '').trim() };
   if(critico) payload.diasPausa = parseInt((($('auditDias') || {}).value), 10) || 365;
   else if(nc.length) payload.prazoRegularizacao = ($('auditPrazo') || {}).value || '';
   toast('Registrando auditoria…');
-  const r = await auditEnviar('registrar', payload, pin);
+  const r = await auditEnviar('registrar', payload, pin, cel ? OP.tok : '');
   if(r.emAndamento) return;   // toque duplo: o primeiro envio ainda está indo
   if(r.semRede){ toastLongo('⚠️ Sem conexão — a auditoria NÃO foi registrada. Confira a internet e toque em registrar de novo.'); return; }
   if(!_auditAtual) return;
+  if(r.status === 401 && cel){ auditSessaoRecusada(); auditRenderSheet(); return; }
   if(r.status === 401){ toast('⚠️ PIN incorreto.'); return; }
   if(r.status === 429){ toast('⚠️ Muitas tentativas — aguarde um pouco e tente de novo.'); return; }
   if(r.status === 501){ toast('⚠️ Auditoria não configurada pra essa base.'); return; }
@@ -894,23 +920,26 @@ function auditMotivoMsg(body){
 function auditPausarAbrir(placa, motorista){
   const h = '<p>Pausar <b>' + esc(motorista) + '</b> agora por auditoria vencida (não regularizada)?</p>' +
     '<div class="afield"><label>Pausar por quantos dias</label><input id="auditPvDias" type="number" min="1" value="365"></div>' +
+    (auditPeloCelular() ? auditQuemHtml() :
     '<div class="afield"><label>Seu nome (quem está pausando)</label><input id="auditPvOperador" placeholder="Nome e sobrenome" value="' + esc(ls.get(CHAVE_OPERADOR, '')) + '"></div>' +
-    '<div class="afield"><label>PIN da base</label><input id="auditPvPin" type="password" inputmode="numeric" placeholder="' + (DEMO ? '0000 (demonstração)' : 'PIN') + '"></div>' +
+    '<div class="afield"><label>PIN da base</label><input id="auditPvPin" type="password" inputmode="numeric" placeholder="' + (DEMO ? '0000 (demonstração)' : 'PIN') + '"></div>') +
     '<button type="button" class="abtn abtn--bad" data-acao="audit-pausar-confirmar" data-placa="' + esc(placa) + '" data-motorista="' + esc(motorista) + '">Pausar</button>';
   $('auditCorpo').innerHTML = h;
   $('sheetAudit').classList.add('sheet--open');
 }
 async function auditPausarConfirmar(placa, motorista){
-  const operadorEl = $('auditPvOperador'), operador = (operadorEl ? operadorEl.value : '').trim();
+  const cel = auditPeloCelular();
+  const operadorEl = $('auditPvOperador'), operador = cel ? (OP.nome || 'Dispatcher (celular)') : (operadorEl ? operadorEl.value : '').trim();
   if(!operador){ toast('Digite seu nome pra confirmar quem está pausando.'); return; }
-  const pinEl = $('auditPvPin'), pin = (pinEl ? pinEl.value : '').trim();
-  if(!pin){ toast('Digite o PIN da base pra confirmar.'); return; }
-  ls.set(CHAVE_OPERADOR, operador);
+  const pinEl = $('auditPvPin'), pin = cel ? '' : (pinEl ? pinEl.value : '').trim();
+  if(!cel && !pin){ toast('Digite o PIN da base pra confirmar.'); return; }
+  if(!cel) ls.set(CHAVE_OPERADOR, operador);
   const dias = parseInt((($('auditPvDias') || {}).value), 10) || 365;
   toast('Pausando…');
-  const r = await auditEnviar('pausar_vencida', { placa, motorista, detalhe:'prazo de regularização vencido', diasPausa: dias, operador }, pin);
+  const r = await auditEnviar('pausar_vencida', { placa, motorista, detalhe:'prazo de regularização vencido', diasPausa: dias, operador }, pin, cel ? OP.tok : '');
   if(r.emAndamento) return;
   if(r.semRede){ toastLongo('⚠️ Sem conexão — a pausa NÃO foi registrada. Confira a internet e tente de novo.'); return; }
+  if(r.status === 401 && cel){ auditSessaoRecusada(); auditPausarAbrir(placa, motorista); return; }
   if(r.status === 401){ toast('⚠️ PIN incorreto.'); return; }
   if(r.status === 429){ toast('⚠️ Muitas tentativas — aguarde um pouco e tente de novo.'); return; }
   if(!r.body || !r.body.ok){ toast('⚠️ Não consegui pausar: ' + auditMotivoMsg(r.body)); return; }
@@ -1034,6 +1063,9 @@ setInterval(renderLive, 30000);
    último retrato com a hora. Só entra quem tem o acesso pessoal do Dispatcher: código de 6 números gerado em
    "📱 No celular" (vale 10 min, uma vez). LGPD: nome do motorista abreviado; sem placa, telefone, cliente ou endereço.
    ===================================================================== */
+// v2.11.0: a mesma página publicada em …/carregamento/teste/ (ou com ?teste=1) é a VERSÃO DE TESTE: faixa roxa e [TESTE] no título
+const TESTE = /\/teste(\/|$)/i.test(location.pathname) || /(^|[?&])teste=1(&|$)/.test(location.search);
+function titulo(t){ document.title = (TESTE ? '[TESTE] ' : '') + t; }
 const OP = { secao: 'carr', tok: ls.get('bolso_tok', ''), nome: ls.get('bolso_nome', ''), d: null, dia: '', filtro: 'todas', busca: '', timer: null, erro: '', carregando: false, msgLogin: '' };
 const SECOES = { carr: ['Carregamento', 'ao vivo'], rotas: ['Rotas', 'em andamento'], alertas: ['Alertas', 'da operação'], hh: ['Hora', 'a hora'], fech: ['Fechamento', 'do dia'] };
 const nf = n => Number(n || 0).toLocaleString('pt-BR');
@@ -1058,7 +1090,7 @@ function opIr(sec){
   $('app').classList.toggle('is-hidden', !carr); $('opView').classList.toggle('is-hidden', carr);
   document.querySelector('.footer').classList.toggle('is-hidden', !carr); $('live').classList.toggle('is-hidden', !carr);
   $('titTxt').innerHTML = esc(SECOES[sec][0]) + ' <em>' + esc(SECOES[sec][1]) + '</em>';
-  document.title = SECOES[sec][0] + ' ' + BASE + ' — Kangu';
+  titulo(SECOES[sec][0] + ' ' + BASE + ' — Kangu');
   if(!carr) opAtualizar(); opRender(); window.scrollTo(0, 0);
 }
 function opAgendar(){
@@ -1158,20 +1190,29 @@ function opGrafico(serie){
   const y = v => 125 - v / mx * 105, yd = v => 125 - (v - dsMin) / Math.max(.5, 100 - dsMin) * 105;
   const bars = pts.map((p, i) => '<rect class="bx" x="' + (i * bw + bw * .18).toFixed(1) + '" y="' + y(p.n).toFixed(1) + '" width="' + (bw * .64).toFixed(1) + '" height="' + (125 - y(p.n)).toFixed(1) + '" rx="3"/><text class="gx" x="' + (i * bw + bw / 2).toFixed(1) + '" y="142">' + p.hr + 'h</text>').join('');
   const lp = pts.filter(p => p.ds != null).map((p, i) => (i ? 'L' : 'M') + (pts.indexOf(p) * bw + bw / 2).toFixed(1) + ' ' + yd(p.ds).toFixed(1)).join(' ');
-  return '<div class="op-card op-graf"><h3>Entregas por hora <span style="float:right;color:var(--c-brand-2)">— DS</span></h3><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Entregas por hora e DS"><line class="gl" x1="0" y1="125" x2="' + W + '" y2="125"/>' + bars + (lp ? '<path class="ln" d="' + lp + '"/>' : '') + '</svg></div>';
+  return '<div class="op-card op-graf"><h3>Entregas por hora · Monitor <span style="float:right;color:var(--c-brand-2)">— DS</span></h3><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Entregas por hora e DS"><line class="gl" x1="0" y1="125" x2="' + W + '" y2="125"/>' + bars + (lp ? '<path class="ln" d="' + lp + '"/>' : '') + '</svg></div>';
+}
+// v2.11.0: o mesmo desenho do Hora-Hora/Fechamento da Torre (reportWaHtml) — *negrito*, _itálico_ e o bloco ``` de números
+function waHtml(txt){
+  const inl = x => esc(x).replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s).,:;!?])/g, '$1<b>$2</b>').replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s).,:;!?])/g, '$1<i>$2</i>');
+  const partes = String(txt || '').split('```');
+  return partes.map((p, i) => i % 2 ? '<div class="rw-mono">' + esc(p.replace(/^\n/, '').replace(/\n$/, '')) + '</div>' : inl(i ? p.replace(/^\n/, '') : p).replace(/\n/g, '<br>')).join('');
 }
 function opTexto(t, nome){
-  if(!t) return '<div class="op-card"><h3>' + esc(nome) + '</h3><p style="color:var(--c-muted);margin:0">O texto do ' + esc(nome) + ' aparece aqui quando um Dispatcher da base estiver com o Dashboard aberto.</p></div>';
-  return '<div class="op-card"><h3>' + esc(nome) + ' · pronto pro grupo</h3><div class="op-txt" id="opTxt">' + esc(t) + '</div><div class="op-bts"><button type="button" class="pri" data-acao="op-copiar">📋 Copiar</button>' + (navigator.share ? '<button type="button" data-acao="op-compartilhar">↗ Enviar</button>' : '') + '</div></div>';
+  if(!t) return '<div class="op-card"><h3>' + esc(nome) + '</h3><p style="color:var(--c-muted);margin:0">O ' + esc(nome) + ' aparece aqui quando um Dispatcher da base estiver com o Dashboard aberto (ou quando alguém gerar o ' + esc(nome) + ' na Torre).</p></div>';
+  OP.txt = t;
+  return '<div class="op-card"><h3>' + esc(nome) + ' · igual ao da Torre</h3><div class="wa-fundo"><div class="wa-bolha" id="opTxt">' + waHtml(t) + '</div></div>'
+    + '<div class="op-bts"><button type="button" class="pri" data-acao="op-copiar">📋 Copiar</button>' + (navigator.share ? '<button type="button" data-acao="op-compartilhar">↗ Enviar</button>' : '') + '</div>'
+    + '<p class="op-nota">O mesmo texto do botão ' + esc(nome) + ' da Torre. O nome do motorista vem abreviado (LGPD).</p></div>';
 }
 function opHH(){
   const r = opRetrato(); if(!r) return opSemRetrato();
-  return opKpis(r.snap.resumo) + opGrafico(r.serie) + opTexto((r.snap.textos || {}).hh, 'Hora-Hora');
+  return opTexto((r.snap.textos || {}).hh, 'Hora-Hora') + opGrafico(r.serie);   // v2.11.0: o texto da Torre em cima, sem os números do Monitor competindo
 }
 function opFech(){
   const r = opRetrato(); if(!r) return opSemRetrato();
   const R = r.snap.resumo, ab = R.rotas - R.finalizadas;
-  return '<div class="op-card"><h3>' + (ab > 0 ? 'Parcial · ' + nf(ab) + ' rota' + (ab > 1 ? 's' : '') + ' em aberto' : 'Dia fechado') + '</h3>' + opKpis(R).replace('<div class="op-kp">', '<div class="op-kp" style="margin:0">') + '</div>'
+  return '<div class="op-fst">' + (ab > 0 ? '⏳ Parcial · ' + nf(ab) + ' rota' + (ab > 1 ? 's' : '') + ' em aberto' : '✅ Dia fechado') + '</div>'
     + opTexto((r.snap.textos || {}).fech, 'Fechamento');
 }
 function opRender(){
@@ -1190,13 +1231,20 @@ function opBadge(){
   const r = opRetrato(), n = r ? (r.snap.alertas || []).filter(a => !a.acomp).length : 0, el = $('bdAl');
   if(el){ el.textContent = n > 99 ? '99+' : String(n); el.hidden = !n; }
 }
+// v2.11.0: o Hora-Hora e o Fechamento da demonstração foram GERADOS pelas funções da Torre (gerarHoraHora/gerarFechamento) com
+// os mesmos 8 motoristas fictícios desta demonstração — mesmo formato e mesmos números da lista de rotas; data e hora são as de agora.
+const DEMO_TXT = {"hh": "*HORA-HORA · DEMO*\n_07/12 · 13:02_\n\n🟢 *DS 98,83%*  ·  meta 98,5%\nFolga de *6* falhas até a meta\n\n📊 *PERFORMANCE*\n```\nFalhas ......       7  limite 13\nRotas .......       8  6 em rota\nPacotes .....     916\nPendentes ...     320  34,9%\nMix C .......      60\nMix R .......      12\nPPH médio ...    12,5\nConclusão ...   20:29  previsão\n```\n\n⚠️ *TOP 5 OFENSORES* _(falhas)_\n1. *Carla T.* · 486373102\n    2 falhas · PPH 11 · DS 95,7% · 6C/1R\n\n2. *Fabio R.* · 486373105\n    2 falhas · PPH 14 · DS 97,8% · 9C/2R\n\n3. *Bruno E.* · 486373101\n    1 falha · PPH 10 · DS 97,1% · 5C/2R\n\n4. *Elisa M.* · 486373104\n    1 falha · PPH 13 · DS 98,6% · 8C/1R\n\n5. *Hugo P.* · 486373107\n    1 falha · PPH 16 · DS 99,3% · 11C/2R\n\n📋 *INSUCESSOS POR MOTIVO* _(7 no dia)_\n• Endereço não encontrado — *3*\n• Recusado pelo destinatário — *2*\n• Destinatário ausente — *2*\n\n📦 *MAIS PACOTES PENDENTES*\n1. *Ana F.* · 486373100\n    67 pendentes · PPH 9 · DS 100,0% · 4C/1R\n\n2. *Bruno E.* · 486373101\n    63 pendentes · PPH 10 · DS 97,1% · 5C/2R\n\n3. *Carla T.* · 486373102\n    57 pendentes · PPH 11 · DS 95,7% · 6C/1R\n\n4. *Diego A.* · 486373103\n    53 pendentes · PPH 12 · DS 100,0% · 7C/2R\n\n5. *Elisa M.* · 486373104\n    45 pendentes · PPH 13 · DS 98,6% · 8C/1R\n\n📈 *TENDÊNCIA*\n→ Estável · DS +0,23 p.p. vs leitura anterior\n\n_Dispatcher · Kangu_", "fech": "*FECHAMENTO · DEMO — 07/12*\n⚠ Ocorrência SHE: ___\n📦 916 Pacotes\n↪ 31 Sacas\n🎯 DS: 98.8%\n🔴 Insucessos: 7\n🔴 Não visitado: 0\n🟡 PNR / Pacotes perdidos: 0\n🟢 Rotas finalizadas: 2 / 8\n🚫 Carros cortados: ___\n🚑 Ambulância: ___\n🔁 Dobrando (2+ ciclos): ___\n📣 Ofertados D+1: ___ (abra Amanhã no Planejamento)\n\n📋 INSUCESSOS POR MOTIVO\n━━━━━━━━━━━━━━━━━━━━━\n❌ Endereço não encontrado (3)\n❌ Recusado pelo destinatário (2)\n❌ Destinatário ausente (2)\n\n🚨 ROTAS OFENSORAS\n━━━━━━━━━━━━━━━━━━━━━\nAM1 #486373102 · Carla T.\n📦 2 insucessos · Mix rota: 6C / 1R\n   ❌ Recusado pelo destinatário (1)\n   ❌ Destinatário ausente (1)\n📝 ___\nPM1 #486373105 · Fabio R.\n📦 2 insucessos · Mix rota: 9C / 2R\n   ❌ Recusado pelo destinatário (1)\n   ❌ Destinatário ausente (1)\n📝 ___\nAM1 #486373101 · Bruno E.\n📦 1 insucessos · Mix rota: 5C / 2R\n   ❌ Endereço não encontrado (1)\n📝 ___\nPM1 #486373104 · Elisa M.\n📦 1 insucessos · Mix rota: 8C / 1R\n   ❌ Endereço não encontrado (1)\n📝 ___\nPM1 #486373107 · Hugo P.\n📦 1 insucessos · Mix rota: 11C / 2R\n   ❌ Endereço não encontrado (1)\n📝 ___\n"};
+function demoTextos(){
+  const d = new Date(), dm = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  return { hh: DEMO_TXT.hh.replace(/_\d{2}\/\d{2} · \d{2}:\d{2}_/, '_' + dm + ' · ' + hm + '_'), fech: DEMO_TXT.fech.replace(/— \d{2}\/\d{2}\*/, '— ' + dm + '*') };
+}
 function opDemo(){
-  const nomes = ['Ana F.', 'Bruno E.', 'Carla T.', 'Diego A.', 'Elisa M.', 'Fábio R.', 'Gabi S.', 'Hugo P.'], ag = Date.now(), rotas = nomes.map((m, i) => { const tot = 90 + i * 7, ent = Math.round(tot * (.25 + i * .09)), ins = i % 3, fim = i > 5;
+  const nomes = ['Ana F.', 'Bruno E.', 'Carla T.', 'Diego A.', 'Elisa M.', 'Fabio R.', 'Gabriela S.', 'Hugo P.'], ag = Date.now(), rotas = nomes.map((m, i) => { const tot = 90 + i * 7, ent = Math.round(tot * (.25 + i * .09)), ins = i % 3, fim = i > 5;
     return { id: 'D' + (i + 1) + (i < 4 ? '_AM1' : '_PM1'), n: String(486373100 + i), m: m, c: i < 4 ? 'AM1' : 'PM1', tot: tot, ent: fim ? tot - ins : ent, ins: ins, pend: fim ? 0 : tot - ent - ins, st: fim ? 'fim' : 'andamento', sem: fim ? null : [32, 8, 12, 4, 27, 6][i], prev: fim ? '' : '1' + (5 + i % 3) + ':' + (i * 7 % 60 + 10), atr: i === 4, al: i === 0 ? ['parada'] : i === 4 ? ['parada', 'insucesso'] : [] }; });
   const R = { rotas: 8, andamento: 6, finalizadas: 2, entregues: rotas.reduce((a, x) => a + x.ent, 0), insucessos: rotas.reduce((a, x) => a + x.ins, 0), pendentes: rotas.reduce((a, x) => a + x.pend, 0), fimPrev: '17:40' };
   const serie = [7, 8, 9, 10, 11, 12, 13, 14].map((h, i) => ({ t: new Date(hojeSP() + 'T' + ('0' + h).slice(-2) + ':50:00-03:00').getTime(), ent: Math.round(R.entregues * (i + 1) / 8), ins: Math.round(R.insucessos * (i + 1) / 8), pend: 0 }));
   return { ok: true, lista: [{ b: BASE, dia: hojeSP(), em: ag }], dia: hojeSP(), retrato: { em: ag, por: 'Demo', serie: serie, snap: { resumo: R, rotas: rotas, alertas: [{ tipo: 'parada', rota: 'D1_AM1', m: 'Ana F.', min: 32, txt: '32 min sem baixar pacote', acomp: false }, { tipo: 'parada', rota: 'D5_PM1', m: 'Elisa M.', min: 27, txt: '27 min sem baixar pacote', acomp: true }, { tipo: 'insucesso', rota: 'D5_PM1', m: 'Elisa M.', min: 0, txt: '12% de insucesso (2 de 118)', acomp: true }],
-    textos: { hh: '*HORA-HORA · DEMO*\n📦 Entregues: ' + R.entregues + '\n❌ Falhas: ' + R.insucessos + '\n⏳ Pendentes: ' + R.pendentes + '\n📈 DS: ' + dsTxt(R.entregues, R.insucessos) + '\n(dados fictícios)', fech: '*FECHAMENTO · DEMO*\n(dados fictícios)' } } } };
+    textos: demoTextos() } } };
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-acao]'); if(!el) return; const a = el.dataset.acao;
@@ -1205,8 +1253,8 @@ document.addEventListener('click', e => {
   else if(a === 'op-sair'){ if(confirm('Sair deste celular? Pra entrar de novo, gere outro código na Torre.')) opSair(); }
   else if(a === 'op-filtro'){ OP.filtro = el.dataset.f; opRender(); }
   else if(a === 'op-dia'){ OP.dia = el.dataset.dia === hojeSP() ? '' : el.dataset.dia; OP.d = null; opRender(); opAtualizar(); }
-  else if(a === 'op-copiar'){ const t = $('opTxt') ? $('opTxt').textContent : ''; try{ navigator.clipboard.writeText(t).then(() => toast('📋 Copiado — cole no grupo.'), () => toast('Não consegui copiar.')); }catch(_){ toast('Não consegui copiar.'); } }
-  else if(a === 'op-compartilhar'){ const t = $('opTxt') ? $('opTxt').textContent : ''; try{ navigator.share({ text: t }).catch(() => {}); }catch(_){} }
+  else if(a === 'op-copiar'){ const t = OP.txt || ''; try{ navigator.clipboard.writeText(t).then(() => toast('📋 Copiado — cole no grupo.'), () => toast('Não consegui copiar.')); }catch(_){ toast('Não consegui copiar.'); } }
+  else if(a === 'op-compartilhar'){ const t = OP.txt || ''; try{ navigator.share({ text: t }).catch(() => {}); }catch(_){} }
 });
 document.addEventListener('visibilitychange', () => { if(document.hidden) clearTimeout(OP.timer); else if(OP.tok && OP.secao !== 'carr') opAtualizar(); });
 setInterval(() => { if(OP.secao !== 'carr' && !document.hidden) opRender(); }, 60000);   // "atualizado há…"
@@ -1215,6 +1263,7 @@ setInterval(() => { if(OP.secao !== 'carr' && !document.hidden) opRender(); }, 6
    INÍCIO
    ===================================================================== */
 (function iniciar(){
+  if(TESTE){ $('testeFaixa').hidden = false; $('tagTeste').hidden = false; titulo('Carregamento ao vivo — Kangu'); }
   aplicarFonte(parseInt(ls.get('carr_fonte', '0'), 10) || 0);
   if(ls.get('carr_leve', '') === '1') document.body.classList.add('is-lite');
   try{ const c = navigator.connection; if(c && (c.saveData || /(^|\s)(slow-2g|2g)$/.test(c.effectiveType || ''))) ligarLeve(); }catch(_){}
@@ -1223,13 +1272,13 @@ setInterval(() => { if(OP.secao !== 'carr' && !document.hidden) opRender(); }, 6
     $('pickerLista').innerHTML = CFG.BASES.map(b => '<a class="picker__base" href="?base=' + encodeURIComponent(b) + '">' + esc(b) + '</a>').join('');
     return;
   }
-  $('tagBase').textContent = BASE; $('tagBase').hidden = false; document.title = 'Carregamento ' + BASE + ' — Kangu';
+  $('tagBase').textContent = BASE; $('tagBase').hidden = false; titulo('Carregamento ' + BASE + ' — Kangu');
   $('painel').classList.remove('is-hidden');
   // v1.9.81: modo demonstração — banner fixo (nunca deixa confundir com uma base real) + tour
   // automático quando chega pelo link com ?tour=1 (picker e rodapé já linkam assim).
   if(DEMO){
     $('demoBanner').classList.remove('is-hidden');
-    document.title = 'Demonstração — Kangu';
+    titulo('Demonstração — Kangu');
     if(/(^|[?&])tour=1(&|$)/.test(location.search)) setTimeout(tourIniciar, 400);
   }
   limparChamadosAntigos(); render(); atualizar();
