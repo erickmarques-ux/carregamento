@@ -2,9 +2,12 @@
 <!-- =====================================================================
      DOCUMENTO CONTROLADO (ISO 9001 · 7.5) — KNG-CARR-PUB
      Sistema: Carregamento ao vivo — link único para todas as bases (?base=SMG15)
-     Versão: 2.8.0 · Data: 2026-10-03
+     Versão: 2.10.0 · Data: 2026-12-05 — "Ver no Logistics" em cada rota e alerta (abre a rota no Logistics do celular).
+     2.9.0 — Dispatcher no celular: Operação (rotas, alertas, Hora-Hora, Fechamento) com entrada
+     por código pessoal; navegação embaixo; acabamento novo
      Controlador (LGPD): Ebazar.com.br Ltda. (Mercado Livre) — operação Kangu
-     Dados exibidos: rota/gaiola, vaga, onda, status e NOME ABREVIADO do motorista (sem placa).
+     Dados exibidos: rota/gaiola, vaga, onda, status e NOME ABREVIADO do motorista (sem placa). Operação (só com código pessoal):
+     rota, nome abreviado, pacotes/entregas/insucessos e alertas — sem placa, telefone, cliente ou endereço.
      ===================================================================== -->
 <html lang="pt-BR">
 <head>
@@ -162,7 +165,7 @@ body.is-lite *,body.is-lite *::before,body.is-lite *::after{ animation:none !imp
 @media (max-width:560px){ .kpis{ grid-template-columns:repeat(3,1fr); } .kpi--hide-sm{ display:none; } .cards{ grid-template-columns:1fr; } }
 
 /* =====================================================================
-   7. AUDITORIA DE VEÍCULOS (v1.9.70) — funciona sem a Torre aberta
+   7. AUDITORIA DE VEÍCULOS (v1.9.70) — funciona sem o Dispatcher aberto
    ===================================================================== */
 .abadge{ padding:4px 10px; border-radius:var(--r-pill); font-size:.72rem; font-weight:800; display:inline-block; white-space:nowrap; }
 .abadge--bad{ background:rgba(239,68,68,.16); color:var(--c-bad-2); }
@@ -198,12 +201,89 @@ body.is-lite *,body.is-lite *::before,body.is-lite *::after{ animation:none !imp
 .tour-card__nav{ display:flex; align-items:center; justify-content:space-between; gap:6px; }
 .tour-btn{ padding:9px 13px; border-radius:var(--r-md); border:1.5px solid var(--c-border); background:var(--c-surface); font-weight:800; font-size:.8rem; white-space:nowrap; }
 .tour-btn--primary{ background:var(--g-brand); border-color:transparent; color:var(--c-on-brand); }
+/* =====================================================================
+   v2.9.0 — DISPATCHER NO CELULAR: navegação embaixo (como app), a Operação (rotas, alertas, hora a hora, fechamento)
+   e um acabamento mais limpo (cartões, contraste, áreas de toque de 44 px).
+   ===================================================================== */
+body{ padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+.topbar{ position:sticky; top:0; z-index:30; backdrop-filter:saturate(1.4) blur(10px); -webkit-backdrop-filter:saturate(1.4) blur(10px); background:rgba(8,9,12,.82); border-bottom:1px solid var(--c-border); }
+.bnav{ position:fixed; left:0; right:0; bottom:0; z-index:40; display:grid; grid-template-columns:repeat(5,1fr); background:rgba(14,16,20,.96); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-top:1px solid var(--c-border); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.bnav button{ display:flex; flex-direction:column; align-items:center; gap:3px; min-height:52px; border:0; background:transparent; color:var(--c-muted); font:600 .68rem/1.1 var(--font); border-radius:12px; cursor:pointer; position:relative; padding:4px 2px; }
+.bnav button .i{ font-size:1.25rem; line-height:1; }
+.bnav button[aria-current="page"]{ color:var(--c-brand-2); background:rgba(245,179,1,.10); }
+.bnav button .bd{ position:absolute; top:2px; right:calc(50% - 22px); min-width:18px; height:18px; border-radius:9px; background:var(--c-bad); color:#fff; font:800 .62rem/18px var(--font); padding:0 5px; }
+.op{ padding:12px var(--sp-4) 24px; max-width:760px; margin:0 auto; }
+.op-st{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:2px 0 12px; font-size:.82rem; color:var(--c-muted); }
+.op-st .pt{ width:9px; height:9px; border-radius:50%; background:var(--c-ok); box-shadow:0 0 0 4px rgba(34,197,94,.18); }
+.op-st.velho .pt{ background:#f59e0b; box-shadow:0 0 0 4px rgba(245,158,11,.18); }
+.op-st .dia{ margin-left:auto; display:flex; gap:6px; }
+.op-st .dia button{ min-height:32px; border:1px solid var(--c-border); background:var(--c-surface); color:var(--c-text); border-radius:999px; padding:4px 12px; font:600 .78rem var(--font); }
+.op-st .dia button[aria-pressed="true"]{ background:var(--c-brand); color:var(--c-on-brand); border-color:transparent; }
+.op-aviso{ border:1px solid rgba(245,158,11,.4); background:rgba(245,158,11,.08); border-radius:var(--r-md); padding:10px 12px; margin:0 0 12px; font-size:.86rem; }
+.op-kp{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+.op-kp div{ background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-md); padding:10px 10px 8px; }
+.op-kp b{ display:block; font-size:1.45rem; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.op-kp small{ color:var(--c-muted); font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
+.op-kp .ok b{ color:var(--c-ok-2); } .op-kp .bad b{ color:var(--c-bad-2); } .op-kp .br b{ color:var(--c-brand-2); }
+.op-f{ display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:10px; scrollbar-width:none; }
+.op-f::-webkit-scrollbar{ display:none; }
+.op-f button{ flex:0 0 auto; min-height:38px; border:1px solid var(--c-border); background:var(--c-surface); color:var(--c-text); border-radius:999px; padding:6px 14px; font:600 .82rem var(--font); }
+.op-f button[aria-pressed="true"]{ background:var(--c-text); color:#0b0f14; border-color:transparent; }
+.op-f button span{ opacity:.7; margin-left:4px; }
+.op-busca{ width:100%; min-height:44px; border-radius:var(--r-md); border:1px solid var(--c-border); background:var(--c-bg2); color:var(--c-text); padding:10px 12px; font:inherit; margin-bottom:10px; }
+.rt{ background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg); padding:12px 14px; margin-bottom:8px; }
+.rt.al{ border-color:rgba(239,68,68,.55); box-shadow:inset 4px 0 0 var(--c-bad); }
+.rt.fim{ opacity:.78; }
+.rt-h{ display:flex; align-items:baseline; gap:8px; }
+.rt-h b{ font-size:1.02rem; font-variant-numeric:tabular-nums; } .rt-h .c{ color:var(--c-muted); font-size:.78rem; font-weight:700; }
+.rt-h .pc{ margin-left:auto; font-weight:800; font-variant-numeric:tabular-nums; }
+.rt-m{ color:var(--c-muted); font-size:.88rem; margin:2px 0 8px; }
+.rt-bar{ display:flex; height:8px; border-radius:999px; overflow:hidden; background:#232833; }
+.rt-bar i{ display:block; height:100%; } .rt-bar .e{ background:var(--c-ok); } .rt-bar .x{ background:var(--c-bad); }
+.rt-t{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:.76rem; }
+.rt-t span{ border-radius:999px; padding:3px 9px; background:var(--c-surface2); border:1px solid var(--c-border); color:var(--c-muted); font-weight:600; }
+.rt-t .r{ background:rgba(239,68,68,.14); border-color:rgba(239,68,68,.4); color:var(--c-bad-2); }
+.rt-t .a{ background:rgba(245,158,11,.14); border-color:rgba(245,158,11,.4); color:#fcd34d; }
+.rt-t .g{ background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.35); color:var(--c-ok-2); }
+.alc{ display:grid; grid-template-columns:40px 1fr; gap:10px; background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg); padding:12px; margin-bottom:8px; }
+.alc .ic{ width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-size:1.2rem; background:rgba(239,68,68,.14); }
+.alc.parada .ic{ background:rgba(245,158,11,.16); } .alc.voltar .ic{ background:rgba(56,189,248,.14); }
+.alc b{ font-size:.95rem; } .alc p{ margin:2px 0 0; color:var(--c-muted); font-size:.86rem; }
+.alc .ac{ display:inline-block; margin-top:6px; font-size:.72rem; font-weight:700; color:var(--c-info-2); }
+.op-vazio{ text-align:center; color:var(--c-muted); padding:36px 12px; }
+.op-vazio b{ display:block; font-size:2rem; margin-bottom:6px; }
+.op-card{ background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-lg); padding:14px; margin-bottom:10px; }
+.op-card h3{ margin:0 0 10px; font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--c-muted); }
+.op-graf svg{ display:block; width:100%; height:170px; }
+.op-graf .bx{ fill:#3b82f6; } .op-graf .ln{ fill:none; stroke:var(--c-brand-2); stroke-width:2.5; } .op-graf .gx{ fill:var(--c-dim); font:600 10px var(--font); text-anchor:middle; } .op-graf .gl{ stroke:#20242c; }
+.op-txt{ white-space:pre-wrap; font:500 .86rem/1.45 ui-monospace,Menlo,Consolas,monospace; background:var(--c-bg2); border:1px solid var(--c-border); border-radius:var(--r-md); padding:12px; max-height:52vh; overflow:auto; }
+.op-bts{ display:flex; gap:8px; margin-top:10px; }
+.op-bts button{ flex:1; min-height:46px; border-radius:var(--r-md); border:1px solid var(--c-border); background:var(--c-surface2); color:var(--c-text); font:700 .9rem var(--font); }
+.op-bts .pri{ background:var(--g-brand); color:var(--c-on-brand); border-color:transparent; }
+.op-login{ max-width:420px; margin:6vh auto 0; text-align:center; }
+.op-login .lk{ font-size:2.6rem; }
+.op-login h2{ margin:6px 0 6px; font-size:1.3rem; }
+.op-login p{ color:var(--c-muted); font-size:.9rem; margin:0 0 16px; }
+.op-login input{ width:100%; min-height:58px; text-align:center; font:800 1.9rem/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.3em; border-radius:var(--r-lg); border:2px solid var(--c-border); background:var(--c-bg2); color:var(--c-text); }
+.op-login input:focus{ outline:none; border-color:var(--c-brand); box-shadow:var(--focus); }
+.op-login button{ width:100%; min-height:52px; margin-top:12px; border-radius:var(--r-lg); border:0; background:var(--g-brand); color:var(--c-on-brand); font:800 1rem var(--font); }
+.op-login button:disabled{ opacity:.5; }
+.op-login .msg{ min-height:22px; margin-top:10px; font-size:.88rem; color:var(--c-bad-2); }
+.op-login .lg{ margin-top:22px; font-size:.78rem; color:var(--c-dim); text-align:left; border-top:1px solid var(--c-border); padding-top:12px; }
+.toast{ bottom:calc(84px + env(safe-area-inset-bottom)) !important; }
+.tabs{ margin:12px 0; box-shadow:none; border-radius:999px; }
+.tab{ min-height:42px; padding:8px 6px; border-radius:999px; font-size:.86rem; white-space:nowrap; }
+.tab[aria-selected="true"]{ background:var(--c-text); color:#0b0f14; box-shadow:none; }
+.painel-resumo{ border-radius:var(--r-lg); }
+.rt-lk{ display:flex; align-items:center; justify-content:center; min-height:42px; margin-top:10px; border-radius:var(--r-md); border:1px solid rgba(56,189,248,.35); background:rgba(56,189,248,.08); color:var(--c-info-2); font:700 .88rem var(--font); text-decoration:none; }
+.alc .rt-lk{ margin-top:8px; }
+.op-sair{ display:block; margin:18px auto 0; border:0; background:transparent; color:var(--c-dim); font:600 .8rem var(--font); text-decoration:underline; min-height:40px; }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar__brand">
-    <h1 class="topbar__title">Carregamento <em>ao vivo</em><span class="topbar__base" id="tagBase" hidden></span></h1>
+    <h1 class="topbar__title"><span id="titTxt">Carregamento <em>ao vivo</em></span><span class="topbar__base" id="tagBase" hidden></span></h1>
     <div class="live" id="live" role="status" aria-live="polite"><span class="live__dot" aria-hidden="true"></span><span id="liveTxt">conectando…</span></div>
   </div>
   <button type="button" class="lite-chip" data-acao="lite" title="Modo leve ligado (internet fraca). Toque para desligar.">📶 leve</button>
@@ -245,6 +325,16 @@ body.is-lite *,body.is-lite *::before,body.is-lite *::after{ animation:none !imp
   </div>
 </main>
 
+<!-- v2.9.0: a Operação (rotas, alertas, Hora-Hora, Fechamento) — só com o código pessoal da Torre -->
+<section class="op is-hidden" id="opView" aria-live="polite"></section>
+<nav class="bnav is-hidden" id="bnav" aria-label="Seções">
+  <button type="button" data-acao="sec" data-sec="carr" aria-current="page"><span class="i">📦</span>Carregamento</button>
+  <button type="button" data-acao="sec" data-sec="rotas"><span class="i">🛣</span>Rotas</button>
+  <button type="button" data-acao="sec" data-sec="alertas"><span class="i">🔔</span>Alertas<span class="bd" id="bdAl" hidden></span></button>
+  <button type="button" data-acao="sec" data-sec="hh"><span class="i">⏱</span>Hora a hora</button>
+  <button type="button" data-acao="sec" data-sec="fech"><span class="i">🏁</span>Fechamento</button>
+</nav>
+
 <footer class="footer">
   Tropa da Kangu · atualiza sozinho · nomes abreviados por privacidade ·
   <button type="button" data-acao="privacidade">Privacidade</button> ·
@@ -266,7 +356,8 @@ body.is-lite *,body.is-lite *::before,body.is-lite *::after{ animation:none !imp
     <ul>
       <li>Aparece só o <b>nome abreviado</b> do motorista (ex.: "Erick F. M."). <b>Placa e dados pessoais não são exibidos</b> nas abas Lista e Mapa de vagas.</li>
       <li>Exceção: a aba <b>Auditoria</b> mostra nome completo e placa do veículo — é o mínimo necessário pra quem está fazendo a auditoria física identificar o veículo certo no pátio. Só quem tem o PIN da base consegue registrar uma auditoria ou pausar um motorista; ver a situação fica livre pra quem tiver o link.</li>
-      <li>Os dados vêm da Torre de Controle e valem só para o dia.</li>
+      <li>Os dados vêm do Dispatcher e valem só para o dia.</li>
+      <li><b>Operação</b> (rotas, alertas, Hora-Hora, Fechamento): só entra quem tem o acesso pessoal do Dispatcher, com o código de 6 números gerado na Torre. Aparece o nome abreviado do motorista e os números da rota — sem placa, telefone, cliente ou endereço. O retrato fica no servidor por 3 dias. "Sair deste celular" desliga o aparelho na hora.</li>
       <li>O botão <b>Chamar</b> grava apenas neste aparelho (não vai para nenhum servidor).</li>
       <li>Dúvidas ou pedidos sobre seus dados: Encarregado de Dados (DPO) do Mercado Livre — mercadolivre.com.br/privacidade — ou o responsável do grupo.</li>
     </ul>
@@ -312,7 +403,7 @@ const CHAVE_OPERADOR = DEMO ? 'carr_audit_operador_demo' : 'carr_audit_operador'
 const st = {
   vista: ls.get('carr_vista', 'lista'), pend: ls.get('carr_pend', '0') === '1', naoChamados: false, kangu: ls.get('carr_kangu', '0') === '1',
   carr: null, odc: {}, disp: {}, erroSeguidos: 0, timer: null, ultimaOk: 0,
-  audit: null, auditIndisponivel: false, auditErro: '',   // v1.9.70: auditoria de veículos (sem precisar da Torre aberta)
+  audit: null, auditIndisponivel: false, auditErro: '',   // v1.9.70: auditoria de veículos (sem precisar do Dispatcher aberto)
   semPainel: 0, odcDireto: false, odcProximo: 0, sig: '', iguais: 0, esperaMs: 0   // v2.8.0: ver atualizar()/agendar()
 };
 
@@ -431,7 +522,7 @@ async function atualizar(){
     }
     st.erroSeguidos = 0; st.ultimaOk = Date.now();
     // mudou alguma coisa desde a última consulta? Não contam os carimbos de hora nem o "tempo" de cada rota (minutos
-    // em processo: muda sozinho a cada publicação da Torre e seguraria a página no ritmo rápido o dia inteiro) — o
+    // em processo: muda sozinho a cada publicação do Dispatcher e seguraria a página no ritmo rápido o dia inteiro) — o
     // tempo continua sendo mostrado atualizado a cada consulta; só não decide o ritmo.
     let sig = ''; try{ sig = JSON.stringify([c && c.found, c && c.linhas, st.odc, st.disp, st.audit && st.audit.veiculos, st.auditErro], (k, v) => (k === 'tempoMin' ? undefined : v)); }catch(_){ sig = String(Date.now()); }
     if(sig !== st.sig){ st.sig = sig; st.iguais = 0; } else st.iguais++;
@@ -478,12 +569,12 @@ function renderLive(){
   const el = $('live'), tx = $('liveTxt');
   if(st.erroSeguidos && !st.carr){ el.className = 'live live--off'; tx.textContent = 'sem conexão — tentando de novo…'; return; }
   const iso = st.carr && (st.carr.dadosEm || st.carr.atualizadoEm);
-  if(!iso){ el.className = 'live'; tx.textContent = 'aguardando a Torre publicar'; return; }
+  if(!iso){ el.className = 'live'; tx.textContent = 'aguardando o Dispatcher publicar'; return; }
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
   if(st.erroSeguidos){ el.className = 'live live--off'; tx.textContent = 'sem conexão · último dado há ' + min + ' min'; return; }
   if(min <= 3){ el.className = 'live live--on'; tx.textContent = 'ao vivo · agora'; }
   else if(min <= CFG.VELHO_MIN){ el.className = 'live live--old'; tx.textContent = 'atualizado há ' + min + ' min'; }
-  else { el.className = 'live live--off'; tx.textContent = 'parado há ' + min + ' min — Torre pode estar fechada'; }
+  else { el.className = 'live live--off'; tx.textContent = 'parado há ' + min + ' min — Dispatcher pode estar fechado'; }
 }
 function filtrar(lista){
   const q = ($('busca').value || '').trim().toLowerCase(), ch = lerChamados();
@@ -537,8 +628,8 @@ function cardRota(l, ch, porRota){
 function renderLista(){
   const linhas = (st.carr && st.carr.linhas) || [];
   renderKpis(linhas);
-  if(st.carr && st.carr.motivo === 'plano_invalido'){ $('conteudo').innerHTML = '<div class="empty">⚠️ O plano publicado para <b>' + esc(BASE) + '</b> veio com as colunas trocadas.<br>Peça para reimportar o plano na Torre (versão 1.9.16 ou mais nova).</div>'; return; }
-  if(!st.carr || st.carr.found === false){ $('conteudo').innerHTML = '<div class="empty">Ainda não há carregamento publicado para <b>' + esc(BASE) + '</b> hoje.<br>Ele aparece aqui quando a Torre publicar.</div>'; return; }
+  if(st.carr && st.carr.motivo === 'plano_invalido'){ $('conteudo').innerHTML = '<div class="empty">⚠️ O plano publicado para <b>' + esc(BASE) + '</b> veio com as colunas trocadas.<br>Peça para reimportar o plano no Dispatcher (versão 1.9.16 ou mais nova).</div>'; return; }
+  if(!st.carr || st.carr.found === false){ $('conteudo').innerHTML = '<div class="empty">Ainda não há carregamento publicado para <b>' + esc(BASE) + '</b> hoje.<br>Ele aparece aqui quando o Dispatcher publicar.</div>'; return; }
   const vis = filtrar(linhas);
   if(!vis.length){ $('conteudo').innerHTML = '<div class="empty">Nada nesse filtro.</div>'; return; }
   const ch = lerChamados(), grupos = {};
@@ -566,7 +657,7 @@ function registrosMapa(){
 function renderMapa(){
   const regs = registrosMapa();
   renderKpis(regs.length ? regs : ((st.carr && st.carr.linhas) || []));
-  if(!regs.length){ $('conteudo').innerHTML = '<div class="empty">Sem mapa de vagas (ODC) publicado para <b>' + esc(BASE) + '</b> hoje.<br>Suba o ODC na Torre.</div>'; return; }
+  if(!regs.length){ $('conteudo').innerHTML = '<div class="empty">Sem mapa de vagas (ODC) publicado para <b>' + esc(BASE) + '</b> hoje.<br>Suba o ODC no Dispatcher.</div>'; return; }
   const vis = filtrar(regs);
   if(!vis.length){ $('conteudo').innerHTML = '<div class="empty">Nada nesse filtro.</div>'; return; }
   const ondas = [...new Set(vis.map(r => ondaNum(r.onda)))].sort((a, b) => a - b);
@@ -641,10 +732,10 @@ function cardAudit(v){
 }
 function renderAuditoria(){
   const cont = $('conteudo');
-  // v1.9.72: a mensagem antiga ("Use a Torre de Controle") dava a entender que a auditoria por aqui
-  // dependia da Torre estar aberta — o contrário do que ela faz. É só uma configuração no Cloudflare
-  // (feita uma vez pelo responsável); depois de configurada, funciona por aqui sem Torre nenhuma.
-  if(st.auditIndisponivel){ $('kpis').innerHTML = ''; cont.innerHTML = '<div class="empty">A auditoria de veículos ainda não foi habilitada pra essa base por aqui.<br>Isso é uma configuração única do responsável (não precisa da Torre aberta) — peça pra ele habilitar.</div>'; return; }
+  // v1.9.72: a mensagem antiga ("Use o Dispatcher") dava a entender que a auditoria por aqui
+  // dependia do Dispatcher estar aberto — o contrário do que ele faz. É só uma configuração no Cloudflare
+  // (feita uma vez pelo responsável); depois de configurada, funciona por aqui sem Dispatcher nenhum.
+  if(st.auditIndisponivel){ $('kpis').innerHTML = ''; cont.innerHTML = '<div class="empty">A auditoria de veículos ainda não foi habilitada pra essa base por aqui.<br>Isso é uma configuração única do responsável (não precisa do Dispatcher aberto) — peça pra ele habilitar.</div>'; return; }
   // v1.9.74: erro real (não "não configurada") — antes ficava preso em "carregando" pra sempre; agora
   // mostra o motivo (o worker já manda status HTTP + pista do que é) e continua tentando sozinho.
   if(st.auditErro && !st.audit){ $('kpis').innerHTML = ''; cont.innerHTML = '<div class="empty">⚠️ Não consegui buscar a auditoria agora.<br><small style="color:var(--c-muted)">' + esc(st.auditErro) + '</small><br>Tentando de novo sozinho a cada atualização.</div>'; return; }
@@ -937,6 +1028,190 @@ document.addEventListener('visibilitychange', () => { if(document.hidden) clearT
 setInterval(renderLive, 30000);
 
 /* =====================================================================
+   v2.9.0 — OPERAÇÃO NO CELULAR: rotas em andamento, alertas, Hora-Hora e Fechamento.
+   "uma forma de usar sem precisar do notebook ligado… visualização também na operação". Os dados vêm do RETRATO que
+   qualquer Dispatcher aberto da base publica no servidor (não precisa ser o seu computador); sem nenhum aberto, fica o
+   último retrato com a hora. Só entra quem tem o acesso pessoal do Dispatcher: código de 6 números gerado em
+   "📱 No celular" (vale 10 min, uma vez). LGPD: nome do motorista abreviado; sem placa, telefone, cliente ou endereço.
+   ===================================================================== */
+const OP = { secao: 'carr', tok: ls.get('bolso_tok', ''), nome: ls.get('bolso_nome', ''), d: null, dia: '', filtro: 'todas', busca: '', timer: null, erro: '', carregando: false, msgLogin: '' };
+const SECOES = { carr: ['Carregamento', 'ao vivo'], rotas: ['Rotas', 'em andamento'], alertas: ['Alertas', 'da operação'], hh: ['Hora', 'a hora'], fech: ['Fechamento', 'do dia'] };
+const nf = n => Number(n || 0).toLocaleString('pt-BR');
+// v2.10.0: "deixa link pra ver a rota, se clicar direciona pro Logistics no celular" — o mesmo endereço do "Ver rota" da Torre
+const urlLog = n => 'https://envios.adminml.com/logistics/monitoring-distribution/detail/' + encodeURIComponent(String(n).split('.')[0]) + '?site=MLB';
+const numRota = x => x && (x.n || (/^\d{5,}$/.test(String(x.id || '')) ? x.id : '')) || '';
+const lkLog = n => n ? '<a class="rt-lk" href="' + esc(urlLog(n)) + '" target="_blank" rel="noopener noreferrer">Ver no Logistics ↗</a>' : '';
+const pct = (a, b) => b > 0 ? Math.round(a / b * 1000) / 10 : 0;
+const dsTxt = (e, x) => (e + x) > 0 ? (Math.round(e / (e + x) * 1000) / 10).toLocaleString('pt-BR') + '%' : '—';
+const hhmm = ms => { try{ return new Date(ms).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', timeZone:'America/Sao_Paulo' }); }catch(_){ return ''; } };
+const haQuanto = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); };
+async function opPost(path, corpo){
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
+  try{ const r = await fetch(CFG.WORKER + path, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(corpo), cache:'no-store', credentials:'omit', signal: ctrl.signal });
+    let j = null; try{ j = await r.json(); }catch(_){} if(!j) throw new Error('HTTP ' + r.status); j._st = r.status; return j; }
+  finally{ clearTimeout(t); }
+}
+function opIr(sec){
+  if(!SECOES[sec]) sec = 'carr'; OP.secao = sec; ls.set('carr_secao', sec);
+  document.querySelectorAll('.bnav button').forEach(b => b.setAttribute('aria-current', b.dataset.sec === sec ? 'page' : 'false'));
+  const carr = sec === 'carr';
+  $('app').classList.toggle('is-hidden', !carr); $('opView').classList.toggle('is-hidden', carr);
+  document.querySelector('.footer').classList.toggle('is-hidden', !carr); $('live').classList.toggle('is-hidden', !carr);
+  $('titTxt').innerHTML = esc(SECOES[sec][0]) + ' <em>' + esc(SECOES[sec][1]) + '</em>';
+  document.title = SECOES[sec][0] + ' ' + BASE + ' — Kangu';
+  if(!carr) opAtualizar(); opRender(); window.scrollTo(0, 0);
+}
+function opAgendar(){
+  clearTimeout(OP.timer); if(document.hidden || DEMO || !OP.tok) return;
+  OP.timer = setTimeout(opAtualizar, OP.secao === 'carr' ? 120000 : 30000);
+}
+async function opAtualizar(){
+  if(DEMO){ OP.d = opDemo(); opRender(); return; }
+  if(!OP.tok){ opRender(); return; }
+  if(OP.carregando) return; OP.carregando = true;
+  try{
+    const j = await opPost('/bolso/op', { token: OP.tok, base: BASE, dia: OP.dia || '' });
+    if(j._st === 401 || j.erro === 'sessao'){ opSair('Este celular saiu (o acesso foi desligado na Torre ou venceu). Gere outro código em 📱 No celular.'); return; }
+    if(!j.ok) throw new Error(j.erro || 'erro'); OP.d = j; OP.erro = ''; if(j.nome){ OP.nome = j.nome; ls.set('bolso_nome', j.nome); }
+  }catch(e){ OP.erro = 'Sem conexão com o servidor agora — tentando de novo.'; }
+  finally{ OP.carregando = false; opRender(); opAgendar(); }
+}
+async function opEntrar(cod){
+  cod = String(cod || '').replace(/\D/g, '');
+  if(cod.length !== 6){ OP.msgLogin = 'Digite os 6 números do código.'; opRender(); return; }
+  const bt = $('opEntrarBt'); if(bt){ bt.disabled = true; bt.textContent = 'Entrando…'; }
+  try{
+    const j = await opPost('/bolso/entrar', { codigo: cod });
+    if(!j.ok){ OP.msgLogin = j.erro === 'muitas_tentativas' ? 'Muitas tentativas. Espere 10 minutos.' : j.erro === 'sem_acesso' ? 'O acesso de quem gerou o código não está ativo.' : 'Código errado ou vencido. Gere outro em 📱 No celular (vale 10 min, uma vez).'; opRender(); return; }
+    OP.tok = j.token; OP.nome = j.nome || ''; ls.set('bolso_tok', j.token); ls.set('bolso_nome', OP.nome); OP.msgLogin = '';
+    toast('✅ Pronto' + (OP.nome ? ', ' + OP.nome : '') + '! Este celular está ligado ao seu acesso.');
+    if(OP.secao === 'carr') opIr('rotas'); else opAtualizar();
+  }catch(e){ OP.msgLogin = 'Sem conexão agora. Tente de novo.'; opRender(); }
+}
+function opSair(msg){
+  const tok = OP.tok; OP.tok = ''; OP.d = null; ls.set('bolso_tok', ''); OP.msgLogin = msg || '';
+  if(tok && !msg) opPost('/bolso/sair', { token: tok }).catch(() => {});
+  opRender();
+}
+/* ---------- telas ---------- */
+function opLogin(){
+  return '<div class="op-login"><div class="lk">🔒</div><h2>Entre com o código da Torre</h2>'
+    + '<p>No Dispatcher (computador), toque em <b>📱 No celular</b> e digite aqui os 6 números. O código é pessoal, vale 10 min e uma vez só.</p>'
+    + '<input id="opCod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" aria-label="Código de 6 números">'
+    + '<button type="button" id="opEntrarBt" data-acao="op-entrar">Entrar</button><div class="msg" role="status">' + esc(OP.msgLogin) + '</div>'
+    + '<div class="lg">🔒 A Operação mostra dados de trabalho da base pra quem tem acesso ao Dispatcher. Motorista aparece com o nome abreviado — sem placa, telefone, cliente ou endereço. Este celular fica ligado ao seu acesso; se ele for revogado, o celular sai junto.</div></div>';
+}
+function opRetrato(){ return OP.d && OP.d.retrato; }
+function opStatus(){
+  const r = opRetrato(), L = ((OP.d && OP.d.lista) || []).filter(x => x.b === BASE).sort((a, b) => a.dia < b.dia ? 1 : -1);
+  const hoje = hojeSP(), diaAt = (OP.d && OP.d.dia) || hoje;
+  const nomeDia = d => d === hoje ? 'Hoje' : (Date.parse(hoje) - Date.parse(d) === 864e5 ? 'Ontem' : d.slice(8, 10) + '/' + d.slice(5, 7));
+  const velho = r && diaAt === hoje && Date.now() - r.em > 5 * 60000;
+  let s = '<div class="op-st' + (velho ? ' velho' : '') + '"><span class="pt"></span><span>' + (r ? (DEMO ? 'demonstração · dados fictícios' : 'atualizado ' + haQuanto(r.em) + (r.por ? ' · pela Torre de ' + esc(r.por) : '')) : 'sem retrato') + '</span>'
+    + (L.length > 1 ? '<span class="dia">' + L.slice(0, 3).map(x => '<button type="button" data-acao="op-dia" data-dia="' + esc(x.dia) + '" aria-pressed="' + (x.dia === diaAt) + '">' + esc(nomeDia(x.dia)) + '</button>').join('') + '</span>' : '') + '</div>';
+  if(OP.erro) s += '<div class="op-aviso">⚠ ' + esc(OP.erro) + '</div>';
+  if(velho) s += '<div class="op-aviso">🖥 Nenhum computador da <b>' + esc(BASE) + '</b> com o Dispatcher aberto desde as <b>' + esc(hhmm(r.em)) + '</b> — este é o último retrato. Assim que alguém abrir o Dispatcher, atualiza sozinho.</div>';
+  return s;
+}
+function opSemRetrato(){
+  return '<div class="op-vazio"><b>🛰</b>Ainda não chegou o retrato da operação da <b>' + esc(BASE) + '</b>' + (OP.dia && OP.dia !== hojeSP() ? ' nesse dia' : ' hoje') + '.<br>Assim que alguém abrir o Dispatcher na base (qualquer computador), aparece aqui.</div>';
+}
+function opKpis(R){
+  return '<div class="op-kp"><div class="br"><b>' + dsTxt(R.entregues, R.insucessos) + '</b><small>DS</small></div><div class="ok"><b>' + nf(R.entregues) + '</b><small>entregues</small></div><div class="bad"><b>' + nf(R.insucessos) + '</b><small>insucessos</small></div>'
+    + '<div><b>' + nf(R.pendentes) + '</b><small>pendentes</small></div><div><b>' + nf(R.andamento) + '<span style="font-size:.9rem;color:var(--c-muted)"> / ' + nf(R.rotas) + '</span></b><small>em rota</small></div><div><b>' + esc(R.fimPrev || '—') + '</b><small>fim previsto</small></div></div>';
+}
+function opRotas(){
+  const r = opRetrato(); if(!r) return opSemRetrato();
+  const S = r.snap, R = S.resumo, l = S.rotas || [];
+  const F = { todas: ['Todas', () => true], alerta: ['Com alerta', x => (x.al || []).length], andamento: ['Em rota', x => x.st !== 'fim'], atr: ['Atrasadas', x => x.atr], fim: ['Finalizadas', x => x.st === 'fim'] };
+  const q = OP.busca.trim().toLowerCase(), f = F[OP.filtro] || F.todas;
+  const vis = l.filter(f[1]).filter(x => !q || (x.id + ' ' + (x.n || '') + ' ' + x.m + ' ' + x.c).toLowerCase().indexOf(q) > -1)
+    .sort((a, b) => ((b.al || []).length - (a.al || []).length) || ((b.atr ? 1 : 0) - (a.atr ? 1 : 0)) || ((a.st === 'fim') - (b.st === 'fim')) || (pct(a.ent + a.ins, a.tot) - pct(b.ent + b.ins, b.tot)));
+  const NOME = { parada: 'parada', insucesso: 'insucesso alto', seguidos: 'insucessos seguidos', inativa: 'inativa', voltar: 'voltar na rota' };
+  return opKpis(R)
+    + '<div class="op-f" role="group" aria-label="Filtro">' + Object.keys(F).map(k => '<button type="button" data-acao="op-filtro" data-f="' + k + '" aria-pressed="' + (OP.filtro === k) + '">' + F[k][0] + '<span>' + l.filter(F[k][1]).length + '</span></button>').join('') + '</div>'
+    + '<input class="op-busca" id="opBusca" type="search" placeholder="Buscar rota, motorista ou ciclo…" value="' + esc(OP.busca) + '" autocomplete="off">'
+    + (vis.length ? vis.slice(0, 250).map(x => {
+      const p = pct(x.ent + x.ins, x.tot), al = x.al || [];
+      return '<article class="rt' + (al.length ? ' al' : '') + (x.st === 'fim' ? ' fim' : '') + '"><div class="rt-h"><b>' + esc(x.id) + '</b><span class="c">' + esc(x.c) + (x.n ? ' · #' + esc(x.n) : '') + '</span><span class="pc">' + p.toLocaleString('pt-BR') + '%</span></div>'
+        + '<div class="rt-m">👤 ' + esc(x.m || 'sem motorista') + ' · ' + nf(x.ent) + ' de ' + nf(x.tot) + ' entregues' + (x.ins ? ' · ' + nf(x.ins) + ' insucesso' + (x.ins > 1 ? 's' : '') : '') + '</div>'
+        + '<div class="rt-bar"><i class="e" style="width:' + pct(x.ent, x.tot) + '%"></i><i class="x" style="width:' + pct(x.ins, x.tot) + '%"></i></div>'
+        + '<div class="rt-t">' + al.map(a => '<span class="r">⚠ ' + esc(NOME[a] || a) + '</span>').join('') + (x.atr ? '<span class="a">⏱ atrasada</span>' : '')
+        + (x.st === 'fim' ? '<span class="g">✓ finalizada</span>' : (x.sem != null && x.sem >= 15 ? '<span class="' + (x.sem >= 25 ? 'a' : '') + '">' + x.sem + ' min sem baixar</span>' : '') + (x.pend ? '<span>' + nf(x.pend) + ' pendentes</span>' : '') + (x.prev ? '<span>fim ~' + esc(x.prev) + '</span>' : '')) + '</div>' + lkLog(numRota(x)) + '</article>';
+    }).join('') : '<div class="op-vazio"><b>🔎</b>Nenhuma rota nesse filtro.</div>');
+}
+function opAlertas(){
+  const r = opRetrato(); if(!r) return opSemRetrato();
+  const l = (r.snap.alertas || []).slice().sort((a, b) => (a.acomp - b.acomp) || (b.min - a.min));
+  const IC = { parada: '⏸', insucesso: '📉', seguidos: '⛔', inativa: '📡', voltar: '🔁' }, NOME = { parada: 'Rota parada', insucesso: 'Insucesso alto', seguidos: 'Insucessos seguidos', inativa: 'Inativa no Logistic', voltar: 'Hora de voltar na rota' };
+  if(!l.length) return '<div class="op-vazio"><b>✅</b>Nenhum alerta aberto agora na <b>' + esc(BASE) + '</b>.</div>';
+  const porNome = {}; (r.snap.rotas || []).forEach(x => { porNome[x.id] = x; });
+  return l.map(a => '<div class="alc ' + esc(a.tipo) + '"><div class="ic">' + (IC[a.tipo] || '⚠') + '</div><div><b>' + esc(NOME[a.tipo] || a.tipo) + ' · rota ' + esc(a.rota) + '</b><p>👤 ' + esc(a.m || 'sem motorista') + ' — ' + esc(a.txt) + '</p>' + (a.acomp ? '<span class="ac">👀 alguém da base já está acompanhando</span>' : '') + lkLog(numRota(porNome[a.rota]) || (/^\d{5,}$/.test(String(a.rota)) ? a.rota : '')) + '</div></div>').join('')
+    + '<p style="color:var(--c-dim);font-size:.78rem;text-align:center;margin-top:12px">Os alertas são os do Monitor do Dispatcher (parada, inativa, insucesso alto). Silenciar e acompanhar continua na Torre.</p>';
+}
+function opGrafico(serie){
+  // entregas por hora (diferença entre o fim de cada hora) + DS acumulado no fim da hora
+  const porH = {}; (serie || []).forEach(p => { const hr = Number(new Date(p.t2 || p.t).toLocaleString('en-GB', { hour:'2-digit', hour12:false, timeZone:'America/Sao_Paulo' })); porH[hr] = p; });
+  const hs = Object.keys(porH).map(Number).sort((a, b) => a - b); if(hs.length < 1) return '';
+  let ant = { ent: 0, ins: 0 }; const pts = hs.map(hr => { const p = porH[hr], d = Math.max(0, (p.ent || 0) - (ant.ent || 0)); ant = p; return { hr: hr, n: d, ds: (p.ent + p.ins) > 0 ? p.ent / (p.ent + p.ins) * 100 : null }; });
+  const W = 340, H = 150, n = pts.length, bw = W / n, mx = Math.max(1, ...pts.map(p => p.n)), dsMin = Math.min(95, ...pts.filter(p => p.ds != null).map(p => p.ds));
+  const y = v => 125 - v / mx * 105, yd = v => 125 - (v - dsMin) / Math.max(.5, 100 - dsMin) * 105;
+  const bars = pts.map((p, i) => '<rect class="bx" x="' + (i * bw + bw * .18).toFixed(1) + '" y="' + y(p.n).toFixed(1) + '" width="' + (bw * .64).toFixed(1) + '" height="' + (125 - y(p.n)).toFixed(1) + '" rx="3"/><text class="gx" x="' + (i * bw + bw / 2).toFixed(1) + '" y="142">' + p.hr + 'h</text>').join('');
+  const lp = pts.filter(p => p.ds != null).map((p, i) => (i ? 'L' : 'M') + (pts.indexOf(p) * bw + bw / 2).toFixed(1) + ' ' + yd(p.ds).toFixed(1)).join(' ');
+  return '<div class="op-card op-graf"><h3>Entregas por hora <span style="float:right;color:var(--c-brand-2)">— DS</span></h3><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Entregas por hora e DS"><line class="gl" x1="0" y1="125" x2="' + W + '" y2="125"/>' + bars + (lp ? '<path class="ln" d="' + lp + '"/>' : '') + '</svg></div>';
+}
+function opTexto(t, nome){
+  if(!t) return '<div class="op-card"><h3>' + esc(nome) + '</h3><p style="color:var(--c-muted);margin:0">O texto do ' + esc(nome) + ' aparece aqui quando um Dispatcher da base estiver com o Dashboard aberto.</p></div>';
+  return '<div class="op-card"><h3>' + esc(nome) + ' · pronto pro grupo</h3><div class="op-txt" id="opTxt">' + esc(t) + '</div><div class="op-bts"><button type="button" class="pri" data-acao="op-copiar">📋 Copiar</button>' + (navigator.share ? '<button type="button" data-acao="op-compartilhar">↗ Enviar</button>' : '') + '</div></div>';
+}
+function opHH(){
+  const r = opRetrato(); if(!r) return opSemRetrato();
+  return opKpis(r.snap.resumo) + opGrafico(r.serie) + opTexto((r.snap.textos || {}).hh, 'Hora-Hora');
+}
+function opFech(){
+  const r = opRetrato(); if(!r) return opSemRetrato();
+  const R = r.snap.resumo, ab = R.rotas - R.finalizadas;
+  return '<div class="op-card"><h3>' + (ab > 0 ? 'Parcial · ' + nf(ab) + ' rota' + (ab > 1 ? 's' : '') + ' em aberto' : 'Dia fechado') + '</h3>' + opKpis(R).replace('<div class="op-kp">', '<div class="op-kp" style="margin:0">') + '</div>'
+    + opTexto((r.snap.textos || {}).fech, 'Fechamento');
+}
+function opRender(){
+  const v = $('opView'); if(!v || OP.secao === 'carr'){ opBadge(); return; }
+  const foco = document.activeElement && document.activeElement.id === 'opBusca', pos = foco ? document.activeElement.selectionStart : 0;
+  let html = '';
+  if(!DEMO && !OP.tok) html = opLogin();
+  else if(!OP.d) html = '<div class="op-vazio"><span class="spinner" aria-hidden="true"></span> buscando a operação…</div>';
+  else html = opStatus() + (OP.secao === 'rotas' ? opRotas() : OP.secao === 'alertas' ? opAlertas() : OP.secao === 'hh' ? opHH() : opFech())
+    + (DEMO ? '' : '<button type="button" class="op-sair" data-acao="op-sair">Sair deste celular' + (OP.nome ? ' (' + esc(OP.nome) + ')' : '') + '</button>');
+  v.innerHTML = html; opBadge();
+  const b = $('opBusca'); if(b){ b.addEventListener('input', () => { OP.busca = b.value; clearTimeout(OP._bt); OP._bt = setTimeout(opRender, 150); }); if(foco){ b.focus(); try{ b.setSelectionRange(pos, pos); }catch(_){} } }
+  const c = $('opCod'); if(c){ c.addEventListener('input', () => { const d = c.value.replace(/\D/g, '').slice(0, 6); c.value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; if(d.length === 6) opEntrar(d); }); c.addEventListener('keydown', e => { if(e.key === 'Enter') opEntrar(c.value); }); }
+}
+function opBadge(){
+  const r = opRetrato(), n = r ? (r.snap.alertas || []).filter(a => !a.acomp).length : 0, el = $('bdAl');
+  if(el){ el.textContent = n > 99 ? '99+' : String(n); el.hidden = !n; }
+}
+function opDemo(){
+  const nomes = ['Ana F.', 'Bruno E.', 'Carla T.', 'Diego A.', 'Elisa M.', 'Fábio R.', 'Gabi S.', 'Hugo P.'], ag = Date.now(), rotas = nomes.map((m, i) => { const tot = 90 + i * 7, ent = Math.round(tot * (.25 + i * .09)), ins = i % 3, fim = i > 5;
+    return { id: 'D' + (i + 1) + (i < 4 ? '_AM1' : '_PM1'), n: String(486373100 + i), m: m, c: i < 4 ? 'AM1' : 'PM1', tot: tot, ent: fim ? tot - ins : ent, ins: ins, pend: fim ? 0 : tot - ent - ins, st: fim ? 'fim' : 'andamento', sem: fim ? null : [32, 8, 12, 4, 27, 6][i], prev: fim ? '' : '1' + (5 + i % 3) + ':' + (i * 7 % 60 + 10), atr: i === 4, al: i === 0 ? ['parada'] : i === 4 ? ['parada', 'insucesso'] : [] }; });
+  const R = { rotas: 8, andamento: 6, finalizadas: 2, entregues: rotas.reduce((a, x) => a + x.ent, 0), insucessos: rotas.reduce((a, x) => a + x.ins, 0), pendentes: rotas.reduce((a, x) => a + x.pend, 0), fimPrev: '17:40' };
+  const serie = [7, 8, 9, 10, 11, 12, 13, 14].map((h, i) => ({ t: new Date(hojeSP() + 'T' + ('0' + h).slice(-2) + ':50:00-03:00').getTime(), ent: Math.round(R.entregues * (i + 1) / 8), ins: Math.round(R.insucessos * (i + 1) / 8), pend: 0 }));
+  return { ok: true, lista: [{ b: BASE, dia: hojeSP(), em: ag }], dia: hojeSP(), retrato: { em: ag, por: 'Demo', serie: serie, snap: { resumo: R, rotas: rotas, alertas: [{ tipo: 'parada', rota: 'D1_AM1', m: 'Ana F.', min: 32, txt: '32 min sem baixar pacote', acomp: false }, { tipo: 'parada', rota: 'D5_PM1', m: 'Elisa M.', min: 27, txt: '27 min sem baixar pacote', acomp: true }, { tipo: 'insucesso', rota: 'D5_PM1', m: 'Elisa M.', min: 0, txt: '12% de insucesso (2 de 118)', acomp: true }],
+    textos: { hh: '*HORA-HORA · DEMO*\n📦 Entregues: ' + R.entregues + '\n❌ Falhas: ' + R.insucessos + '\n⏳ Pendentes: ' + R.pendentes + '\n📈 DS: ' + dsTxt(R.entregues, R.insucessos) + '\n(dados fictícios)', fech: '*FECHAMENTO · DEMO*\n(dados fictícios)' } } } };
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-acao]'); if(!el) return; const a = el.dataset.acao;
+  if(a === 'sec') opIr(el.dataset.sec);
+  else if(a === 'op-entrar'){ const c = $('opCod'); opEntrar(c ? c.value : ''); }
+  else if(a === 'op-sair'){ if(confirm('Sair deste celular? Pra entrar de novo, gere outro código na Torre.')) opSair(); }
+  else if(a === 'op-filtro'){ OP.filtro = el.dataset.f; opRender(); }
+  else if(a === 'op-dia'){ OP.dia = el.dataset.dia === hojeSP() ? '' : el.dataset.dia; OP.d = null; opRender(); opAtualizar(); }
+  else if(a === 'op-copiar'){ const t = $('opTxt') ? $('opTxt').textContent : ''; try{ navigator.clipboard.writeText(t).then(() => toast('📋 Copiado — cole no grupo.'), () => toast('Não consegui copiar.')); }catch(_){ toast('Não consegui copiar.'); } }
+  else if(a === 'op-compartilhar'){ const t = $('opTxt') ? $('opTxt').textContent : ''; try{ navigator.share({ text: t }).catch(() => {}); }catch(_){} }
+});
+document.addEventListener('visibilitychange', () => { if(document.hidden) clearTimeout(OP.timer); else if(OP.tok && OP.secao !== 'carr') opAtualizar(); });
+setInterval(() => { if(OP.secao !== 'carr' && !document.hidden) opRender(); }, 60000);   // "atualizado há…"
+
+/* =====================================================================
    INÍCIO
    ===================================================================== */
 (function iniciar(){
@@ -958,6 +1233,11 @@ setInterval(renderLive, 30000);
     if(/(^|[?&])tour=1(&|$)/.test(location.search)) setTimeout(tourIniciar, 400);
   }
   limparChamadosAntigos(); render(); atualizar();
+  // v2.9.0: navegação embaixo; o link com o código (…#c=123456, copiado na Torre) entra sozinho e some da barra de endereço
+  $('bnav').classList.remove('is-hidden');
+  const mc = String(location.hash || '').match(/c=(\d{6})/);
+  if(mc && !DEMO){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(_){} opIr('rotas'); opEntrar(mc[1]); }
+  else { opIr(ls.get('carr_secao', 'carr')); if(OP.tok && OP.secao === 'carr') opAtualizar(); }
 })();
 </script>
 </body>
