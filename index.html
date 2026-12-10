@@ -2,7 +2,9 @@
 <!-- =====================================================================
      DOCUMENTO CONTROLADO (ISO 9001 · 7.5) — KNG-CARR-PUB
      Sistema: Carregamento ao vivo — link único para todas as bases (?base=SMG15)
-     Versão: 2.12.2 · Data: 2026-12-08 — auditoria em todas as bases, sem planilha (o mesmo dado do Dispatcher; worker-kangu 2.67).
+     Versão: 2.13.0 · Data: 2026-12-09 — link do celular fechado: o carregamento ao vivo, o mapa e a auditoria só com o código
+     da Torre (sem PIN na auditoria); senha de carregamento na lista (bases que usam senha). Precisa do worker-kangu 2.68.
+     2.12.2 — auditoria em todas as bases, sem planilha (o mesmo dado do Dispatcher; worker-kangu 2.67).
      2.12.1 — trocar a gravidade (crítico ↔ regular) atualiza a tela na hora (prazo × pausa).
      2.12.0 — auditoria pelo celular ligado ao acesso do Dispatcher (sem nome e PIN); auditoria pela
      placa da rota de hoje (motorista com vários carros; precisa do worker-kangu 2.66).
@@ -295,6 +297,8 @@ body{ padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
 .rt-lk{ display:flex; align-items:center; justify-content:center; min-height:42px; margin-top:10px; border-radius:var(--r-md); border:1px solid rgba(56,189,248,.35); background:rgba(56,189,248,.08); color:var(--c-info-2); font:700 .88rem var(--font); text-decoration:none; }
 .alc .rt-lk{ margin-top:8px; }
 .op-sair{ display:block; margin:18px auto 0; border:0; background:transparent; color:var(--c-dim); font:600 .8rem var(--font); text-decoration:underline; min-height:40px; }
+/* v2.13.0: sem o código da Torre, só a tela de entrar */
+body.is-trancado .tabs, body.is-trancado .painel-resumo{ display:none !important; }
 </style>
 </head>
 <body>
@@ -450,8 +454,11 @@ async function getJson(url){
   const ctrl = new AbortController(), t0 = performance.now();
   const tid = setTimeout(() => ctrl.abort(), leve() ? 20000 : 10000);
   try{
-    const r = await fetch(url, { cache:'no-store', credentials:'omit', signal: ctrl.signal });
+    // v2.13.0: "bloquear todo link mobile" — o carregamento ao vivo, o mapa e a auditoria só com o código da Torre (a sessão do celular)
+    const doWorker = String(url).indexOf(CFG.WORKER) === 0, tk = (typeof OP !== 'undefined' && OP.tok) || '';
+    const r = await fetch(url, Object.assign({ cache:'no-store', credentials:'omit', signal: ctrl.signal }, doWorker && tk ? { headers:{ 'x-bolso': tk } } : {}));
     if(performance.now() - t0 > 4000) ligarLeve();
+    if(r.status === 401 && doWorker){ const e = new Error('HTTP 401'); e.sessao = true; throw e; }
     if(!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();
   } finally { clearTimeout(tid); }
@@ -525,8 +532,10 @@ async function buscarTudo(){
 }
 async function atualizar(){
   if(DEMO){ atualizarDemo(); return; }
+  if(!OP.tok){ st.precisaCodigo = true; render(); return; }   // v2.13.0: sem o código da Torre, não busca nada
   try{
     const { c, o, d, a } = await buscarTudo();
+    st.precisaCodigo = false;
     st.carr = c;
     if(o){ const m = {}; Object.values(o.ciclos || {}).forEach(ci => (ci.rotas || []).forEach(x => { if(x && x.rota) m[String(x.rota).toUpperCase()] = x; })); st.odc = m; }
     if(d) st.disp = d.mapa || {};
@@ -544,7 +553,7 @@ async function atualizar(){
     // tempo continua sendo mostrado atualizado a cada consulta; só não decide o ritmo.
     let sig = ''; try{ sig = JSON.stringify([c && c.found, c && c.linhas, st.odc, st.disp, st.audit && st.audit.veiculos, st.auditErro], (k, v) => (k === 'tempoMin' ? undefined : v)); }catch(_){ sig = String(Date.now()); }
     if(sig !== st.sig){ st.sig = sig; st.iguais = 0; } else st.iguais++;
-  }catch(_){ st.erroSeguidos++; }
+  }catch(e){ if(e && e.sessao){ OP.tok = ''; OP.d = null; ls.set('bolso_tok', ''); OP.msgLogin = 'Este celular saiu (o acesso foi desligado na Torre ou venceu). Gere outro código em 📱 No celular.'; st.precisaCodigo = true; render(); return; } st.erroSeguidos++; }
   render(); agendar();
 }
 function intervaloAtual(){
@@ -601,7 +610,7 @@ function filtrar(lista){
     if(st.naoChamados && ch[l.rota]) return false;
     if(st.kangu && st.vista === 'mapa' && !ehKangu(l.transportadora)) return false;
     if(!q) return true;
-    return [l.rota, l.motorista, 'vaga ' + (l.doca || l.vaga || ''), ondaLabel(ondaNum(l.onda)), l.processo, l.transportadora, l.cidade].join(' ').toLowerCase().indexOf(q) > -1;
+    return [l.rota, l.motorista, l.senha || '', 'vaga ' + (l.doca || l.vaga || ''), ondaLabel(ondaNum(l.onda)), l.processo, l.transportadora, l.cidade].join(' ').toLowerCase().indexOf(q) > -1;
   });
 }
 function renderKpis(lista){
@@ -619,6 +628,7 @@ function cardRota(l, ch, porRota){
   const s = situacao(l), cham = ch[l.rota];
   const tags = [];
   if(l.doca) tags.push('<span class="tag">Vaga <b>' + esc(l.doca) + '</b></span>');
+  if(l.senha) tags.push('<span class="tag" title="senha de carregamento">🔑 Senha <b>' + esc(l.senha) + '</b></span>');   // v2.13.0
   if(l.cidade) tags.push('<span class="tag">' + esc(l.cidade) + '</span>');
   if(l.tempoMin !== '' && l.tempoMin != null) tags.push('<span class="tag">⏱ ' + esc(l.tempoMin) + ' min</span>');
   const v = porRota && porRota[l.rota];
@@ -700,6 +710,12 @@ function renderAviso(){
   else a.innerHTML = '';
 }
 function render(){
+  if(!DEMO && (!OP.tok || st.precisaCodigo)){   // v2.13.0: a tela do carregamento pede o código, como a Operação
+    document.body.classList.add('is-trancado');
+    $('kpis').innerHTML = ''; const cont = $('conteudo'); if(cont && !cont.querySelector('#opCod')){ cont.innerHTML = opLogin(); ligarCod(); } else if(cont){ const m = cont.querySelector('.op-login .msg'); if(m) m.textContent = OP.msgLogin || ''; }
+    return;
+  }
+  document.body.classList.remove('is-trancado');
   renderLive(); renderAviso();
   $('tabLista').setAttribute('aria-selected', st.vista === 'lista'); $('tabMapa').setAttribute('aria-selected', st.vista === 'mapa');
   $('tabAuditoria').setAttribute('aria-selected', st.vista === 'auditoria');
@@ -784,7 +800,8 @@ let _auditAtual = null;   // { placa, motorista, itens:[{id,label,critico,ok}] }
 let _auditPinForcado = false;
 function auditPeloCelular(){ return !DEMO && !_auditPinForcado && typeof OP !== 'undefined' && !!OP.tok; }
 function auditQuemHtml(){ return '<div class="afield"><label>Quem está auditando</label><div style="padding:12px 14px;border:1px solid var(--c-line,#2a3345);border-radius:12px;font-weight:700">🔒 ' + esc(OP.nome || 'você') + ' <small style="font-weight:500;color:var(--c-muted)">· celular ligado ao seu acesso do Dispatcher — sem PIN</small></div></div>'; }
-function auditSessaoRecusada(){ _auditPinForcado = true; toastLongo('Seu acesso não foi aceito agora — confirme com o seu nome e o PIN da base desta vez.'); }
+// v2.13.0: não existe mais PIN — sessão recusada = o celular sai e pede o código de novo (nada foi registrado)
+function auditSessaoRecusada(){ const sh = $('sheetAudit'); if(sh) sh.classList.remove('sheet--open'); opSair('Seu acesso não foi aceito (desligado na Torre ou venceu) — a auditoria NÃO foi registrada. Gere outro código em 📱 No celular.'); toastLongo('⚠️ A auditoria não foi registrada: entre de novo com o código da Torre.'); }
 function auditAbrir(placa, motorista){
   const base = (st.audit && st.audit.itensConfig && st.audit.itensConfig.length) ? st.audit.itensConfig : auditItensPadrao();
   _auditAtual = { placa, motorista, itens: base.map(it => ({ id: it.id, label: it.label, critico: !!it.critico, ok: true })) };
@@ -888,7 +905,7 @@ async function auditRegistrar(){
   if(r.emAndamento) return;   // toque duplo: o primeiro envio ainda está indo
   if(r.semRede){ toastLongo('⚠️ Sem conexão — a auditoria NÃO foi registrada. Confira a internet e toque em registrar de novo.'); return; }
   if(!_auditAtual) return;
-  if(r.status === 401 && cel){ auditSessaoRecusada(); auditRenderSheet(); return; }
+  if(r.status === 401){ auditSessaoRecusada(); return; }
   if(r.status === 401){ toast('⚠️ PIN incorreto.'); return; }
   if(r.status === 429){ toast('⚠️ Muitas tentativas — aguarde um pouco e tente de novo.'); return; }
   if(r.status === 501){ toast('⚠️ Auditoria não configurada pra essa base.'); return; }
@@ -941,7 +958,7 @@ async function auditPausarConfirmar(placa, motorista){
   const r = await auditEnviar('pausar_vencida', { placa, motorista, detalhe:'prazo de regularização vencido', diasPausa: dias, operador }, pin, cel ? OP.tok : '');
   if(r.emAndamento) return;
   if(r.semRede){ toastLongo('⚠️ Sem conexão — a pausa NÃO foi registrada. Confira a internet e tente de novo.'); return; }
-  if(r.status === 401 && cel){ auditSessaoRecusada(); auditPausarAbrir(placa, motorista); return; }
+  if(r.status === 401){ auditSessaoRecusada(); return; }
   if(r.status === 401){ toast('⚠️ PIN incorreto.'); return; }
   if(r.status === 429){ toast('⚠️ Muitas tentativas — aguarde um pouco e tente de novo.'); return; }
   if(!r.body || !r.body.ok){ toast('⚠️ Não consegui pausar: ' + auditMotivoMsg(r.body)); return; }
@@ -1118,18 +1135,19 @@ async function opEntrar(cod){
   const bt = $('opEntrarBt'); if(bt){ bt.disabled = true; bt.textContent = 'Entrando…'; }
   try{
     const j = await opPost('/bolso/entrar', { codigo: cod });
-    if(!j.ok){ OP.msgLogin = j.erro === 'muitas_tentativas' ? 'Muitas tentativas. Espere 10 minutos.' : j.erro === 'sem_acesso' ? 'O acesso de quem gerou o código não está ativo.' : 'Código errado ou vencido. Gere outro em 📱 No celular (vale 10 min, uma vez).'; opRender(); return; }
+    if(!j.ok){ if(OP.secao === 'carr') setTimeout(render, 0); OP.msgLogin = j.erro === 'muitas_tentativas' ? 'Muitas tentativas. Espere 10 minutos.' : j.erro === 'sem_acesso' ? 'O acesso de quem gerou o código não está ativo.' : 'Código errado ou vencido. Gere outro em 📱 No celular (vale 10 min, uma vez).'; opRender(); return; }
     OP.tok = j.token; OP.nome = j.nome || ''; ls.set('bolso_tok', j.token); ls.set('bolso_nome', OP.nome); OP.msgLogin = '';
     toast('✅ Pronto' + (OP.nome ? ', ' + OP.nome : '') + '! Este celular está ligado ao seu acesso.');
-    if(OP.secao === 'carr') opIr('rotas'); else opAtualizar();
-  }catch(e){ OP.msgLogin = 'Sem conexão agora. Tente de novo.'; opRender(); }
+    if(OP.secao === 'carr'){ st.precisaCodigo = false; const cont = $('conteudo'); if(cont) cont.innerHTML = '<div class="empty"><span class="spinner" aria-hidden="true"></span>carregando…</div>'; atualizar(); } else opAtualizar();
+  }catch(e){ OP.msgLogin = 'Sem conexão agora. Tente de novo.'; opRender(); if(OP.secao === 'carr') render(); }
 }
 function opSair(msg){
   const tok = OP.tok; OP.tok = ''; OP.d = null; ls.set('bolso_tok', ''); OP.msgLogin = msg || '';
   if(tok && !msg) opPost('/bolso/sair', { token: tok }).catch(() => {});
-  opRender();
+  opRender(); if(OP.secao === 'carr'){ st.precisaCodigo = true; render(); }
 }
 /* ---------- telas ---------- */
+function ligarCod(){ const c = $('opCod'); if(c){ c.addEventListener('input', () => { const d = c.value.replace(/\D/g, '').slice(0, 6); c.value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; if(d.length === 6) opEntrar(d); }); c.addEventListener('keydown', e => { if(e.key === 'Enter') opEntrar(c.value); }); } }
 function opLogin(){
   return '<div class="op-login"><div class="lk">🔒</div><h2>Entre com o código da Torre</h2>'
     + '<p>No Dispatcher (computador), toque em <b>📱 No celular</b> e digite aqui os 6 números. O código é pessoal, vale 10 min e uma vez só.</p>'
@@ -1229,7 +1247,7 @@ function opRender(){
     + (DEMO ? '' : '<button type="button" class="op-sair" data-acao="op-sair">Sair deste celular' + (OP.nome ? ' (' + esc(OP.nome) + ')' : '') + '</button>');
   v.innerHTML = html; opBadge();
   const b = $('opBusca'); if(b){ b.addEventListener('input', () => { OP.busca = b.value; clearTimeout(OP._bt); OP._bt = setTimeout(opRender, 150); }); if(foco){ b.focus(); try{ b.setSelectionRange(pos, pos); }catch(_){} } }
-  const c = $('opCod'); if(c){ c.addEventListener('input', () => { const d = c.value.replace(/\D/g, '').slice(0, 6); c.value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; if(d.length === 6) opEntrar(d); }); c.addEventListener('keydown', e => { if(e.key === 'Enter') opEntrar(c.value); }); }
+  ligarCod();
 }
 function opBadge(){
   const r = opRetrato(), n = r ? (r.snap.alertas || []).filter(a => !a.acomp).length : 0, el = $('bdAl');
