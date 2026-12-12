@@ -2,8 +2,17 @@
 <!-- =====================================================================
      DOCUMENTO CONTROLADO (ISO 9001 · 7.5) — KNG-CARR-PUB
      Sistema: Carregamento ao vivo — link único para todas as bases (?base=SMG15)
-     Versão: 2.13.0 · Data: 2026-12-09 — link do celular fechado: o carregamento ao vivo, o mapa e a auditoria só com o código
-     da Torre (sem PIN na auditoria); senha de carregamento na lista (bases que usam senha). Precisa do worker-kangu 2.68.
+     Versão: 2.17.0 · Data: 2026-12-12 — o administrador pode desligar o celular de uma base (aviso claro na tela); o resto como na 2.16.0.
+     Antes: 2.16.0 · Data: 2026-12-11 — carregamento mais limpo (resumo numa faixa com a barra de quantas subiram; card com
+     vaga, rota e status em cima e motorista · senha · tempo · cidade numa linha; auditoria só quando falta); auditoria rápida
+     (sem nome nem senha, o botão de registrar sempre à vista no rodapé da janela).
+     2.15.0 — o celular é só pra VER (e escrever a auditoria): sem o "Chamar"; o Hora-Hora é o da
+     Torre (a personalização fica em Configurações → Hora-Hora, no Dispatcher). Precisa do worker-kangu 2.68.
+     2.14.0 — filtro de CICLO em todas as telas (carregamento, mapa, auditoria, rotas, alertas,
+     hora a hora, fechamento); ⚙ Configuração do celular: ciclo, Hora-Hora personalizado (título, meta, blocos, assinatura),
+     tela inicial, tamanho do texto, cartões compactos, modo leve e a conta. Precisa do worker-kangu 2.68.
+     2.13.0 — link do celular fechado: o carregamento ao vivo, o mapa e a auditoria só com o código
+     da Torre (sem PIN na auditoria); senha de carregamento na lista (bases que usam senha).
      2.12.2 — auditoria em todas as bases, sem planilha (o mesmo dado do Dispatcher; worker-kangu 2.67).
      2.12.1 — trocar a gravidade (crítico ↔ regular) atualiza a tela na hora (prazo × pausa).
      2.12.0 — auditoria pelo celular ligado ao acesso do Dispatcher (sem nome e PIN); auditoria pela
@@ -299,6 +308,76 @@ body{ padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
 .op-sair{ display:block; margin:18px auto 0; border:0; background:transparent; color:var(--c-dim); font:600 .8rem var(--font); text-decoration:underline; min-height:40px; }
 /* v2.13.0: sem o código da Torre, só a tela de entrar */
 body.is-trancado .tabs, body.is-trancado .painel-resumo{ display:none !important; }
+/* v2.16.0: "carregamento muito confuso, muita informação" — resumo numa faixa, cards de uma linha e meia */
+.kpis{ display:block; }
+.resumo{ display:flex; flex-direction:column; gap:8px; }
+.banner--demo{ padding:8px 12px !important; font-size:.8rem; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; } .banner--demo .demo-btn{ padding:4px 10px; font-size:.76rem; }
+.resumo__l{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; font-size:.86rem; color:var(--c-muted); font-weight:700; }
+.resumo__l b{ font-size:1.25rem; color:var(--c-text); font-weight:900; letter-spacing:-.01em; margin-right:3px; }
+.resumo__l .r-ok b{ color:var(--c-ok-2); } .resumo__l .r-bad b{ color:var(--c-bad-2); } .resumo__l .r-rt b{ color:#93c5fd; }
+.resumo__bar{ height:6px; border-radius:999px; background:var(--c-bg2); overflow:hidden; display:flex; } .resumo__bar i{ display:block; height:100%; }
+.resumo__bar .r-ok{ background:var(--c-ok); } .resumo__bar .r-rt{ background:var(--c-route); }
+.painel-resumo{ padding:10px 12px; margin-bottom:12px; }
+.toolbar{ margin-top:8px; padding-top:8px; gap:6px; flex-wrap:nowrap; } .toolbar .search{ padding:10px 12px; } .toolbar .toggle{ padding:9px 11px; }
+.tabs{ margin:10px 0; }
+.wave__head{ padding:8px 2px 6px; margin-bottom:6px; border-bottom-width:1px; }
+.wave__name{ font-size:.82rem; }
+.cards{ gap:6px; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); }
+.rc{ display:grid; grid-template-columns:auto 1fr auto; gap:2px 12px; align-items:center; padding:10px 12px; background:var(--c-surface); border:1px solid var(--c-border); border-left:4px solid var(--c-border); border-radius:var(--r-md); min-width:0; }
+.rc--pending{ border-left-color:var(--c-bad); } .rc--done{ border-left-color:var(--c-ok); opacity:.72; } .rc--moving{ border-left-color:var(--c-route); }
+.rc__vaga{ grid-row:1 / span 2; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:48px; padding:4px 6px; border-radius:10px; background:var(--c-bg2); border:1px solid var(--c-border); }
+.rc__vaga small{ font-size:.58rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c-dim); }
+.rc__vaga b{ font-size:1.25rem; font-weight:900; color:var(--c-brand-2); line-height:1.1; }
+.rc__rota{ font-size:1.08rem; font-weight:900; letter-spacing:.01em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rc__st{ justify-self:end; padding:3px 9px; border-radius:999px; font-size:.7rem; font-weight:800; white-space:nowrap; }
+.rc__info{ grid-column:2 / span 2; display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; font-size:.82rem; color:var(--c-muted); min-width:0; }
+.rc__info .m{ color:var(--c-text); font-weight:700; } .rc__info .s{ color:var(--c-brand-2); font-weight:800; }
+.rc__aud{ margin-left:auto; border:1px solid rgba(245,179,1,.45); background:rgba(245,179,1,.08); color:var(--c-brand-2); border-radius:999px; padding:3px 10px; font:800 .74rem var(--font); }
+.rc__aud--ok{ border-color:rgba(34,197,94,.35); background:transparent; color:var(--c-ok-2); }
+.rc__aud--bad{ border-color:rgba(239,68,68,.5); background:rgba(239,68,68,.1); color:var(--c-bad-2); }
+html.compacto .rc{ padding:7px 10px; } html.compacto .rc__vaga{ min-width:42px; } html.compacto .rc__vaga b{ font-size:1.05rem; }
+/* auditoria rápida: o botão de registrar fica sempre à vista */
+#sheetAudit .sheet__panel{ padding-bottom:0; display:flex; flex-direction:column; }
+#auditCorpo{ display:flex; flex-direction:column; min-height:0; }
+.aud-cab{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:0 0 4px; } .aud-cab b{ font-size:1.05rem; } .aud-cab span{ color:var(--c-muted); font-size:.86rem; }
+.aud-cab small{ margin-left:auto; color:var(--c-dim); font-size:.72rem; }
+.aitem{ padding:7px 0; } .aitem__btn{ padding:7px 10px; }
+.aud-obs{ margin-top:8px; border:0; background:none; color:var(--c-muted); text-decoration:underline; font:600 .82rem var(--font); padding:6px 0; }
+.aud-pe{ position:sticky; bottom:0; margin:10px -18px 0; padding:10px 18px calc(12px + env(safe-area-inset-bottom)); background:var(--c-bg2); border-top:1px solid var(--c-border); box-shadow:0 -8px 18px rgba(0,0,0,.35); }
+.aud-pe p{ margin:0 0 6px; font-size:.82rem; font-weight:700; } .aud-pe .abtn{ margin-top:0; }
+/* v2.14.0: ciclo no topo (vale pra todas as telas) + ⚙ Configuração */
+.topbar{ flex-wrap:wrap; row-gap:8px; }
+.icon-btn--cfg{ font-size:1.15rem; border-color:var(--c-border); color:var(--c-text); }
+.icon-btn--cfg[aria-pressed="true"]{ background:var(--c-text); color:#0b0f14; border-color:transparent; }
+.cicbar{ flex:1 0 100%; display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; padding:1px 1px 2px; }
+.cicbar::-webkit-scrollbar{ display:none; }
+.cicbar.is-hidden{ display:none; }
+.cicbar__l{ flex:0 0 auto; color:var(--c-dim); font:800 .64rem var(--font); letter-spacing:.1em; text-transform:uppercase; margin-right:2px; }
+.cicbar button{ flex:0 0 auto; min-height:34px; padding:4px 14px; border-radius:999px; border:1px solid var(--c-border); background:var(--c-surface); color:var(--c-text); font:700 .8rem var(--font); }
+.cicbar button[aria-pressed="true"]{ background:var(--g-brand); color:var(--c-on-brand); border-color:transparent; }
+.cicbar button small{ opacity:.65; margin-left:6px; font-weight:700; font-size:.72rem; }
+.op-seg, .cfg-seg{ display:flex; gap:4px; padding:4px; border-radius:var(--r-md); background:var(--c-bg2); border:1px solid var(--c-border); margin-bottom:10px; flex-wrap:wrap; }
+.op-seg button, .cfg-seg button{ flex:1 1 auto; min-height:38px; border:0; border-radius:10px; background:transparent; color:var(--c-muted); font:700 .8rem var(--font); padding:6px 10px; }
+.op-seg button[aria-pressed="true"], .cfg-seg button[aria-pressed="true"]{ background:var(--c-surface2); color:var(--c-text); box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 2px 8px rgba(0,0,0,.35); }
+.cfg-seg{ margin:0; }
+.op-lnk{ display:block; width:100%; min-height:42px; margin:0 0 10px; border:1px dashed var(--c-border); border-radius:var(--r-md); background:transparent; color:var(--c-muted); font:700 .8rem var(--font); }
+.cfg{ padding-bottom:12px; }
+.cfg .op-card h3{ margin:0 0 2px; font-size:.95rem; letter-spacing:-.01em; text-transform:none; color:var(--c-text); }
+.cfg .op-card > p.sub{ margin:0 0 12px; color:var(--c-muted); font-size:.78rem; line-height:1.4; }
+.cfg-l{ display:flex; flex-direction:column; gap:7px; padding:10px 0; border-top:1px solid var(--c-border); }
+.cfg-l:first-of-type{ border-top:0; padding-top:2px; }
+.cfg-t b{ display:block; font-size:.86rem; } .cfg-t small{ display:block; color:var(--c-muted); font-size:.74rem; margin-top:2px; line-height:1.35; }
+.cfg-in{ width:100%; min-height:42px; border-radius:var(--r-md); border:1px solid var(--c-border); background:var(--c-bg2); color:var(--c-text); font:600 .9rem var(--font); padding:8px 12px; }
+.cfg-ck{ display:flex; flex-direction:column; gap:2px; }
+.cfg-ck label{ display:flex; align-items:center; gap:10px; min-height:40px; font-size:.84rem; }
+.cfg-ck input{ width:20px; height:20px; accent-color:var(--c-brand); }
+.cfg-btn{ width:100%; min-height:44px; margin-top:8px; border-radius:var(--r-md); border:1px solid var(--c-border); background:var(--c-surface2); color:var(--c-text); font:800 .86rem var(--font); }
+.cfg-btn--bad{ border-color:rgba(239,68,68,.45); color:var(--c-bad-2); background:rgba(239,68,68,.08); }
+.cfg-rod{ margin:12px 0 0; color:var(--c-dim); font-size:.74rem; text-align:center; } .cfg-rod button{ border:0; background:none; color:var(--c-muted); text-decoration:underline; font:inherit; }
+.cfg-reset{ display:block; margin:6px auto 0; border:0; background:none; color:var(--c-dim); text-decoration:underline; font:600 .78rem var(--font); min-height:40px; }
+.op-cic{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; background:rgba(245,179,1,.14); color:var(--c-brand-2); font-size:.7rem; font-weight:800; }
+html.compacto .route{ padding:9px 11px; gap:5px; } html.compacto .cards{ gap:6px; }
+html.compacto .rt, html.compacto .alc{ padding-top:9px; padding-bottom:9px; margin-bottom:6px; } html.compacto .rt-lk{ min-height:34px; margin-top:6px; }
 </style>
 </head>
 <body>
@@ -309,7 +388,8 @@ body.is-trancado .tabs, body.is-trancado .painel-resumo{ display:none !important
     <div class="live" id="live" role="status" aria-live="polite"><span class="live__dot" aria-hidden="true"></span><span id="liveTxt">conectando…</span></div>
   </div>
   <button type="button" class="lite-chip" data-acao="lite" title="Modo leve ligado (internet fraca). Toque para desligar.">📶 leve</button>
-  <button type="button" class="icon-btn" id="btFonte" data-acao="fonte" aria-label="Aumentar letras" aria-pressed="false">A+</button>
+  <button type="button" class="icon-btn icon-btn--cfg" id="btCfg" data-acao="sec" data-sec="cfg" aria-label="Configuração" aria-pressed="false">⚙</button>
+  <div class="cicbar is-hidden" id="cicBar" role="group" aria-label="Ciclo"></div>
 </header>
 
 <main class="app" id="app">
@@ -339,7 +419,6 @@ body.is-trancado .tabs, body.is-trancado .painel-resumo{ display:none !important
         <label class="visually-hidden" for="busca">Buscar</label>
         <input class="search" id="busca" type="search" placeholder="Buscar rota, motorista, vaga…" autocomplete="off">
         <button type="button" class="toggle" data-acao="filtro" data-f="pend" aria-pressed="false">Só pendentes</button>
-        <button type="button" class="toggle toggle--brand" data-acao="filtro" data-f="naoChamados" aria-pressed="false">Não chamados</button>
         <button type="button" class="toggle toggle--brand is-hidden" id="togKangu" data-acao="filtro" data-f="kangu" aria-pressed="false">Só Kangu</button>
       </div>
     </section>
@@ -361,7 +440,7 @@ body.is-trancado .tabs, body.is-trancado .painel-resumo{ display:none !important
   Tropa da Kangu · atualiza sozinho · nomes abreviados por privacidade ·
   <button type="button" data-acao="privacidade">Privacidade</button> ·
   <a href="?base=DEMO&amp;tour=1">Modo demonstração</a><br>
-  "Chamado" fica salvo só neste aparelho e zera no dia seguinte.
+  Só visualização — a única coisa que se escreve daqui é a auditoria de veículo.
 </footer>
 
 <div class="tour-overlay" id="tourOverlay" role="dialog" aria-modal="true" aria-label="Tour guiado da demonstração">
@@ -380,7 +459,7 @@ body.is-trancado .tabs, body.is-trancado .painel-resumo{ display:none !important
       <li>Exceção: a aba <b>Auditoria</b> mostra nome completo e placa do veículo — é o mínimo necessário pra quem está fazendo a auditoria física identificar o veículo certo no pátio. Só quem tem o PIN da base consegue registrar uma auditoria ou pausar um motorista; ver a situação fica livre pra quem tiver o link.</li>
       <li>Os dados vêm do Dispatcher e valem só para o dia.</li>
       <li><b>Operação</b> (rotas, alertas, Hora-Hora, Fechamento): só entra quem tem o acesso pessoal do Dispatcher, com o código de 6 números gerado na Torre. Aparece o nome abreviado do motorista e os números da rota — sem placa, telefone, cliente ou endereço. O retrato fica no servidor por 3 dias. "Sair deste celular" desliga o aparelho na hora.</li>
-      <li>O botão <b>Chamar</b> grava apenas neste aparelho (não vai para nenhum servidor).</li>
+      <li>Esta tela é só pra <b>ver</b> a operação. A única coisa gravada daqui é a <b>auditoria de veículo</b> (com o celular ligado ao seu acesso).</li>
       <li>Dúvidas ou pedidos sobre seus dados: Encarregado de Dados (DPO) do Mercado Livre — mercadolivre.com.br/privacidade — ou o responsável do grupo.</li>
     </ul>
   </div>
@@ -428,6 +507,22 @@ const st = {
   audit: null, auditIndisponivel: false, auditErro: '',   // v1.9.70: auditoria de veículos (sem precisar do Dispatcher aberto)
   semPainel: 0, odcDireto: false, odcProximo: 0, sig: '', iguais: 0, esperaMs: 0   // v2.8.0: ver atualizar()/agendar()
 };
+/* =====================================================================
+   v2.14.0 — CICLO E CONFIGURAÇÃO. "colocar filtro de ciclo e deixar mais organizado… hora-hora personalizado e essas
+   personalizações, deixa tudo na configuração". Tudo fica salvo só neste aparelho (localStorage carr_cfg).
+   ===================================================================== */
+const CFG_PAD = Object.freeze({ cicloAbrir: 'ultimo', secaoAbrir: 'ultimo', fonte: 0, compacto: false, leve: 'auto' });   // v2.15.0: só ajustes de visualização
+const PREF = (() => {
+  let o = null; try{ o = JSON.parse(ls.get('carr_cfg', '') || 'null'); }catch(_){}
+  if(!o){ o = { fonte: parseInt(ls.get('carr_fonte', '0'), 10) || 0, leve: ls.get('carr_leve', '') === '0' ? 'nunca' : 'auto' }; }   // de antes do 2.14 (o A+ do topo)
+  const r = Object.assign({}, CFG_PAD); Object.keys(CFG_PAD).forEach((k) => { if (o && o[k] !== undefined) r[k] = o[k]; }); return r;
+})();
+function prefSalvar(){ ls.set('carr_cfg', JSON.stringify(PREF)); }
+const cicloDe = r => { const m = /_([A-Z]+)\d*$/i.exec(String(r || '').trim()); return m ? m[1].toUpperCase() : ''; };   // B2_AM1 → AM (a mesma regra da Torre)
+const cicloRt = x => String((x && x.c) || '').toUpperCase().replace(/\d+$/, '') || cicloDe(x && x.id);
+const CIC = { sel: PREF.cicloAbrir === 'todos' ? '' : ls.get('carr_ciclo', '') };
+const noCiclo = r => !CIC.sel || cicloDe(r) === CIC.sel;
+const CIC_ORD = ['AM', 'PM', 'SD', 'SDD', 'CHP'];
 
 /* =====================================================================
    CHAMADOS (localStorage — só neste aparelho, por base e por dia)
@@ -459,6 +554,7 @@ async function getJson(url){
     const r = await fetch(url, Object.assign({ cache:'no-store', credentials:'omit', signal: ctrl.signal }, doWorker && tk ? { headers:{ 'x-bolso': tk } } : {}));
     if(performance.now() - t0 > 4000) ligarLeve();
     if(r.status === 401 && doWorker){ const e = new Error('HTTP 401'); e.sessao = true; throw e; }
+    if(r.status === 403 && doWorker){ let j = null; try{ j = await r.json(); }catch(_){} if(j && j.erro === 'celular_desligado'){ const e = new Error('celular desligado'); e.desligado = true; throw e; } }   // v2.17.0
     if(!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();
   } finally { clearTimeout(tid); }
@@ -553,7 +649,8 @@ async function atualizar(){
     // tempo continua sendo mostrado atualizado a cada consulta; só não decide o ritmo.
     let sig = ''; try{ sig = JSON.stringify([c && c.found, c && c.linhas, st.odc, st.disp, st.audit && st.audit.veiculos, st.auditErro], (k, v) => (k === 'tempoMin' ? undefined : v)); }catch(_){ sig = String(Date.now()); }
     if(sig !== st.sig){ st.sig = sig; st.iguais = 0; } else st.iguais++;
-  }catch(e){ if(e && e.sessao){ OP.tok = ''; OP.d = null; ls.set('bolso_tok', ''); OP.msgLogin = 'Este celular saiu (o acesso foi desligado na Torre ou venceu). Gere outro código em 📱 No celular.'; st.precisaCodigo = true; render(); return; } st.erroSeguidos++; }
+  }catch(e){ if(e && e.desligado){ OP.msgLogin = 'O celular está desligado nesta base agora (pela administração do Dispatcher). Use o Dispatcher no computador.'; st.precisaCodigo = true; render(); agendar(); return; }
+    if(e && e.sessao){ OP.tok = ''; OP.d = null; ls.set('bolso_tok', ''); OP.msgLogin = 'Este celular saiu (o acesso foi desligado na Torre ou venceu). Gere outro código em 📱 No celular.'; st.precisaCodigo = true; render(); return; } st.erroSeguidos++; }
   render(); agendar();
 }
 function intervaloAtual(){
@@ -606,56 +703,46 @@ function renderLive(){
 function filtrar(lista){
   const q = ($('busca').value || '').trim().toLowerCase(), ch = lerChamados();
   return lista.filter(l => {
+    if(!noCiclo(l.rota)) return false;
     if(st.pend && !pendente(l)) return false;
-    if(st.naoChamados && ch[l.rota]) return false;
     if(st.kangu && st.vista === 'mapa' && !ehKangu(l.transportadora)) return false;
     if(!q) return true;
     return [l.rota, l.motorista, l.senha || '', 'vaga ' + (l.doca || l.vaga || ''), ondaLabel(ondaNum(l.onda)), l.processo, l.transportadora, l.cidade].join(' ').toLowerCase().indexOf(q) > -1;
   });
 }
 function renderKpis(lista){
-  const ch = lerChamados();
+  // v2.16.0: uma faixa só — quantas rotas, quantas subiram, pendentes e em rota, com a barra do andamento
   const total = lista.length, pend = lista.filter(pendente).length, done = lista.filter(l => situacao(l).cls === 'done').length;
-  const rota = lista.filter(l => l.status === 'EM_ROTA').length, chamados = lista.filter(l => ch[l.rota]).length;
-  const k = (n, l, cls, hideSm) => '<div class="kpi ' + (cls || '') + (hideSm ? ' kpi--hide-sm' : '') + '"><div class="kpi__n">' + n + '</div><div class="kpi__l">' + l + '</div></div>';
-  $('kpis').innerHTML = k(total, 'Rotas') + k(done, 'Subiram', 'kpi--ok') + k(pend, 'Pendentes', 'kpi--bad') + k(rota, 'Em rota', 'kpi--route', true) + k(chamados + '/' + total, 'Chamados', 'kpi--call', true);
+  const rota = lista.filter(l => l.status === 'EM_ROTA').length, p = n => total ? (n / total * 100).toFixed(1) : 0;
+  $('kpis').innerHTML = '<div class="resumo"><div class="resumo__l"><span><b>' + total + '</b>rotas</span><span class="r-ok"><b>' + done + '</b>subiram</span><span class="r-bad"><b>' + pend + '</b>pendentes</span>' + (rota ? '<span class="r-rt"><b>' + rota + '</b>em rota</span>' : '') + '</div>'
+    + '<div class="resumo__bar" aria-hidden="true"><i class="r-ok" style="width:' + p(done) + '%"></i><i class="r-rt" style="width:' + p(rota) + '%"></i></div></div>';
 }
 // v1.9.72: "ao lado do chamar, coloca botão de auditar" — cada card da aba Lista ganha um botão
 // Auditar/Reauditar, ao lado do Chamar, quando o worker manda o vínculo rota->veículo (v.rota, desde
 // worker-kangu v2.6). A aba Lista nunca recebe placa (LGPD) — o botão só aparece quando dá pra casar
 // pela rota; sem isso (auditoria não configurada nessa base, ou rota sem veículo casado) ele some.
 function cardRota(l, ch, porRota){
-  const s = situacao(l), cham = ch[l.rota];
-  const tags = [];
-  if(l.doca) tags.push('<span class="tag">Vaga <b>' + esc(l.doca) + '</b></span>');
-  if(l.senha) tags.push('<span class="tag" title="senha de carregamento">🔑 Senha <b>' + esc(l.senha) + '</b></span>');   // v2.13.0
-  if(l.cidade) tags.push('<span class="tag">' + esc(l.cidade) + '</span>');
-  if(l.tempoMin !== '' && l.tempoMin != null) tags.push('<span class="tag">⏱ ' + esc(l.tempoMin) + ' min</span>');
-  const v = porRota && porRota[l.rota];
-  let auditBadge = '', auditBtn = '';
+  // v2.16.0: vaga grande à esquerda; rota e status em cima; motorista · senha · tempo · cidade numa linha; auditoria só como um botão pequeno
+  const s = situacao(l), v = porRota && porRota[l.rota], info = [];
+  info.push('<span class="m">👤 ' + (l.motorista ? esc(l.motorista) : 'sem motorista') + '</span>');
+  if(l.senha) info.push('<span class="s" title="senha de carregamento">🔑 ' + esc(l.senha) + '</span>');
+  if(l.tempoMin !== '' && l.tempoMin != null) info.push('<span>⏱ ' + esc(l.tempoMin) + ' min</span>');
+  if(l.cidade) info.push('<span>' + esc(l.cidade) + '</span>');
   if(v){
-    const L = AUDIT_SIT[v.situacao] || AUDIT_SIT.nunca;
-    // v2.6.0: antes só aparecia o selo quando dava problema (bad/warn) — "nem está indicando que o
-    // driver já foi auditado" (usuário). Agora aparece SEMPRE, incluindo "✅ Em dia" e "❔ Nunca
-    // auditado" — é exatamente essa distinção que faltava pra dar controle visual na Lista.
-    auditBadge = '<span class="abadge abadge--' + L.cls + '">' + esc(L.txt) + '</span>';
-    auditBtn = '<button type="button" class="call" data-acao="audit-abrir" data-placa="' + esc(v.placa) + '" data-motorista="' + esc(v.motorista) + '">🔍 ' +
-      (v.situacao === 'nunca' || v.situacao === 'ok' || v.situacao === 'venceHoje' ? 'Auditar' : 'Reauditar') + '</button>';
+    const L = AUDIT_SIT[v.situacao] || AUDIT_SIT.nunca, falta = v.situacao !== 'ok';
+    info.push('<button type="button" class="rc__aud rc__aud--' + (v.situacao === 'ok' ? 'ok' : (L.cls === 'bad' ? 'bad' : '')) + '" data-acao="audit-abrir" data-placa="' + esc(v.placa) + '" data-motorista="' + esc(v.motorista) + '" title="' + esc(L.txt) + '">'
+      + (falta ? (v.situacao === 'nunca' || v.situacao === 'venceHoje' ? '🔍 Auditar' : '🔍 ' + esc(L.txt.replace(/^\S+\s/, ''))) : '✓ auditado') + '</button>');
   }
-  return '<article class="route route--' + s.cls + (cham ? ' route--called' : '') + '">' +
-    '<div class="route__top"><span class="route__code">' + esc(l.rota) + '</span>' +
-      '<span class="route__status st--' + (s.proc ? 'proc' : s.cls) + '">' + esc(s.txt) + '</span></div>' +
-    '<div class="route__driver">👤 ' + (l.motorista ? esc(l.motorista) : '<small>sem motorista</small>') + '</div>' +
-    (tags.length || auditBadge ? '<div class="route__tags">' + tags.join('') + auditBadge + '</div>' : '') +
-    '<div class="route__tags">' +
-      '<button type="button" class="call" data-acao="chamar" data-rota="' + esc(l.rota) + '" aria-pressed="' + (cham ? 'true' : 'false') + '">' +
-        (cham ? '✓ Chamado ' + esc(horaCurta(cham)) : '📣 Chamar') + '</button>' + auditBtn +
-    '</div>' +
-  '</article>';
+  return '<article class="rc rc--' + s.cls + '">'
+    + '<div class="rc__vaga"><small>vaga</small><b>' + esc(l.doca || '—') + '</b></div>'
+    + '<div class="rc__rota">' + esc(l.rota) + '</div>'
+    + '<span class="rc__st st--' + (s.proc ? 'proc' : s.cls) + '">' + esc(s.txt) + '</span>'
+    + '<div class="rc__info">' + info.join('') + '</div>'
+  + '</article>';
 }
 function renderLista(){
   const linhas = (st.carr && st.carr.linhas) || [];
-  renderKpis(linhas);
+  renderKpis(linhas.filter(l => noCiclo(l.rota)));
   if(st.carr && st.carr.motivo === 'plano_invalido'){ $('conteudo').innerHTML = '<div class="empty">⚠️ O plano publicado para <b>' + esc(BASE) + '</b> veio com as colunas trocadas.<br>Peça para reimportar o plano no Dispatcher (versão 1.9.16 ou mais nova).</div>'; return; }
   if(!st.carr || st.carr.found === false){ $('conteudo').innerHTML = '<div class="empty">Ainda não há carregamento publicado para <b>' + esc(BASE) + '</b> hoje.<br>Ele aparece aqui quando o Dispatcher publicar.</div>'; return; }
   const vis = filtrar(linhas);
@@ -669,7 +756,7 @@ function renderLista(){
   $('conteudo').innerHTML = Object.keys(grupos).map(Number).sort((a, b) => a - b).map(n => {
     const it = grupos[n], p = it.filter(pendente).length;
     return '<section class="wave" aria-label="' + esc(ondaLabel(n)) + '"><div class="wave__head"><span class="wave__name">' + esc(ondaLabel(n)) + '</span>' +
-      '<span class="wave__count">' + (p ? '<b>' + p + '</b> pendente' + (p > 1 ? 's' : '') + ' de ' + it.length : '<b class="ok">todas saíram</b> (' + it.length + ')') + '</span></div>' +
+      '<span class="wave__count">' + (p ? '<b>' + p + '</b> de ' + it.length + ' pendente' + (p > 1 ? 's' : '') : '<b class="ok">✓ todas saíram</b> · ' + it.length) + '</span></div>' +
       '<div class="cards">' + it.map(l => cardRota(l, ch, porRota)).join('') + '</div></section>';
   }).join('');
 }
@@ -684,7 +771,7 @@ function registrosMapa(){
 }
 function renderMapa(){
   const regs = registrosMapa();
-  renderKpis(regs.length ? regs : ((st.carr && st.carr.linhas) || []));
+  renderKpis((regs.length ? regs : ((st.carr && st.carr.linhas) || [])).filter(l => noCiclo(l.rota)));
   if(!regs.length){ $('conteudo').innerHTML = '<div class="empty">Sem mapa de vagas (ODC) publicado para <b>' + esc(BASE) + '</b> hoje.<br>Suba o ODC no Dispatcher.</div>'; return; }
   const vis = filtrar(regs);
   if(!vis.length){ $('conteudo').innerHTML = '<div class="empty">Nada nesse filtro.</div>'; return; }
@@ -711,7 +798,7 @@ function renderAviso(){
 }
 function render(){
   if(!DEMO && (!OP.tok || st.precisaCodigo)){   // v2.13.0: a tela do carregamento pede o código, como a Operação
-    document.body.classList.add('is-trancado');
+    document.body.classList.add('is-trancado'); renderCiclos();
     $('kpis').innerHTML = ''; const cont = $('conteudo'); if(cont && !cont.querySelector('#opCod')){ cont.innerHTML = opLogin(); ligarCod(); } else if(cont){ const m = cont.querySelector('.op-login .msg'); if(m) m.textContent = OP.msgLogin || ''; }
     return;
   }
@@ -721,9 +808,10 @@ function render(){
   $('tabAuditoria').setAttribute('aria-selected', st.vista === 'auditoria');
   $('togKangu').classList.toggle('is-hidden', st.vista !== 'mapa');
   // v1.9.70: filtros de pendente/não-chamados não fazem sentido na aba Auditoria
-  document.querySelectorAll('[data-acao="filtro"][data-f="pend"], [data-acao="filtro"][data-f="naoChamados"]').forEach(b => b.classList.toggle('is-hidden', st.vista === 'auditoria'));
+  document.querySelectorAll('[data-acao="filtro"][data-f="pend"]').forEach(b => b.classList.toggle('is-hidden', st.vista === 'auditoria'));
   document.querySelectorAll('[data-acao="filtro"]').forEach(b => b.setAttribute('aria-pressed', st[b.dataset.f] ? 'true' : 'false'));
   if(st.vista === 'mapa') renderMapa(); else if(st.vista === 'auditoria') renderAuditoria(); else renderLista();
+  renderCiclos();
 }
 
 /* =====================================================================
@@ -776,12 +864,13 @@ function renderAuditoria(){
   if(!st.audit){ $('kpis').innerHTML = ''; cont.innerHTML = '<div class="empty"><span class="spinner" aria-hidden="true"></span>carregando auditoria de veículos…</div>'; return; }
   // v1.9.71: a lista já vem filtrada pelo worker — só quem tem rota atribuída no carregamento de
   // HOJE (não a frota inteira cadastrada na base). totalFrota é só pra dar contexto na tela vazia.
-  const lista = st.audit.veiculos || [];
+  const lista = (st.audit.veiculos || []).filter(v => !CIC.sel || (v.rota && cicloDe(v.rota) === CIC.sel));   // v2.14.0: no ciclo escolhido
   const q = ($('busca').value || '').trim().toLowerCase();
   const vis = q ? lista.filter(v => [v.placa, v.motorista].join(' ').toLowerCase().indexOf(q) > -1) : lista;
   const porSit = {}; lista.forEach(v => { (porSit[v.situacao] = porSit[v.situacao] || []).push(v); });
   const n = s => (porSit[s] || []).length;
   const k = (num, l, cls, hideSm) => '<div class="kpi ' + (cls || '') + (hideSm ? ' kpi--hide-sm' : '') + '"><div class="kpi__n">' + num + '</div><div class="kpi__l">' + l + '</div></div>';
+  if(true){ $('kpis').innerHTML = '<div class="resumo"><div class="resumo__l"><span><b>' + lista.length + '</b>no carregamento</span><span class="r-ok"><b>' + n('ok') + '</b>em dia</span><span class="r-bad"><b>' + (n('pausado') + n('prazoVencido') + n('aguardandoRegularizacao')) + '</b>com problema</span><span><b>' + (n('nunca') + n('venceHoje')) + '</b>pra auditar</span></div></div>'; } else
   $('kpis').innerHTML = k(lista.length, 'No carregamento hoje') + k(n('ok'), 'Em dia', 'kpi--ok') + k(n('pausado'), 'Pausados', 'kpi--bad') + k(n('prazoVencido') + n('aguardandoRegularizacao'), 'Não conforme', 'kpi--bad', true) + k(n('nunca'), 'Nunca', '', true);
   if(!lista.length){
     const total = st.audit.totalFrota || 0;
@@ -810,14 +899,16 @@ function auditAbrir(placa, motorista){
 }
 function auditRenderSheet(){
   if(!_auditAtual) return;
-  // preserva o que já foi digitado (observação/prazo/dias/PIN) — cada toggle de item
-  // reconstrói o HTML inteiro do sheet, então sem isso o texto digitado se perderia.
+  // v2.16.0: "reduz tirando a parte do nome e senha, pra que quando o ops abrir já apareça o botão de salvar" — quem audita é quem
+  // está com o celular ligado (aparece pequeno no cabeçalho); a observação abre num toque; o botão fica fixo no rodapé da janela
   const preservar = {};
   ['auditObs', 'auditPrazo', 'auditDias', 'auditOperador', 'auditPin'].forEach(id => { const el = $(id); if(el) preservar[id] = el.value; });
+  const obsAberta = !!(preservar.auditObs || _auditAtual.obsAberta);
   const nc = _auditAtual.itens.filter(it => !it.ok);
   const critico = nc.some(it => it.critico);
   const intervalo = (st.audit && st.audit.intervaloDias) || 15;
-  let h = '<p><b>' + esc(_auditAtual.motorista) + '</b> <span style="color:var(--c-muted)">' + esc(_auditAtual.placa) + '</span></p>';
+  const precisaPin = !DEMO && !auditPeloCelular();
+  let h = '<div class="aud-cab"><b>' + esc(_auditAtual.motorista) + '</b><span>' + esc(_auditAtual.placa) + '</span><small>' + (auditPeloCelular() ? '🔒 ' + esc(OP.nome || 'você') : DEMO ? 'demonstração' : '') + '</small></div>';
   h += _auditAtual.itens.map((it, i) => (
     '<div class="aitem"><span>' + esc(it.label) + '</span><div class="aitem__btns">' +
       '<button type="button" class="aitem__btn aitem__btn--ok" data-acao="audit-item" data-i="' + i + '" data-ok="1" aria-pressed="' + (it.ok ? 'true' : 'false') + '">OK</button>' +
@@ -827,19 +918,17 @@ function auditRenderSheet(){
       '<option value="regular"' + (it.critico ? '' : ' selected') + '>Regular (aviso + prazo)</option>' +
       '<option value="critico"' + (it.critico ? ' selected' : '') + '>Crítico (pausa imediata)</option></select></div>') : '')
   )).join('');
-  h += '<div class="afield"><label>Observação (opcional)</label><textarea id="auditObs" rows="2"></textarea></div>';
   if(!critico && nc.length) h += '<div class="afield"><label>Prazo pra regularizar</label><input id="auditPrazo" placeholder="dd/mm/aaaa" value="' + esc(auditPrazoPadrao()) + '"></div>';
   if(critico) h += '<div class="afield"><label>Pausar por quantos dias</label><input id="auditDias" type="number" min="1" value="365"></div>';
-  // v1.9.81: "Seu nome" — sem isso, a planilha só sabia QUE BASE auditou (o PIN é compartilhado),
-  // nunca QUEM. O campo "operador" já existia na planilha (AUDIT_COLS); só nunca tinha sido
-  // preenchido pela página pública. Fica salvo neste aparelho (ls) só pra não digitar de novo.
-  if(auditPeloCelular()) h += auditQuemHtml(); else {
-  h += '<div class="afield"><label>Seu nome (quem está auditando)</label><input id="auditOperador" placeholder="Nome e sobrenome" value="' + esc(ls.get(CHAVE_OPERADOR, '')) + '"></div>';
-  h += '<div class="afield"><label>PIN da base (confirma que você pode registrar)</label><input id="auditPin" type="password" inputmode="numeric" placeholder="' + (DEMO ? '0000 (demonstração)' : 'PIN') + '"></div>'; }
-  h += !nc.length ? ('<p style="color:var(--c-ok-2);font-weight:700">✅ Tudo conforme — próxima auditoria em ' + intervalo + ' dias.</p>')
-    : critico ? '<p style="color:var(--c-bad-2);font-weight:700">⏸ Crítico — vai pausar o motorista imediatamente até regularizar.</p>'
-    : '<p style="color:var(--c-brand-2);font-weight:700">🟠 Não conforme (regular) — dá um prazo pro motorista regularizar.</p>';
-  h += '<button type="button" class="abtn' + (critico ? ' abtn--bad' : '') + '" data-acao="audit-registrar">' + (critico ? 'Confirmar pausa e registrar' : 'Registrar auditoria') + '</button>';
+  h += obsAberta ? '<div class="afield"><label>Observação (opcional)</label><textarea id="auditObs" rows="2"></textarea></div>' : '<button type="button" class="aud-obs" data-acao="audit-obs">+ observação</button>';
+  if(precisaPin){   // só se o servidor recusar a sessão do celular (worker antigo)
+    h += '<div class="afield"><label>Seu nome</label><input id="auditOperador" placeholder="Nome e sobrenome" value="' + esc(ls.get(CHAVE_OPERADOR, '')) + '"></div>';
+    h += '<div class="afield"><label>PIN da base</label><input id="auditPin" type="password" inputmode="numeric" placeholder="PIN"></div>';
+  }
+  h += '<div class="aud-pe">' + (!nc.length ? ('<p style="color:var(--c-ok-2)">✅ Tudo conforme — próxima em ' + intervalo + ' dias</p>')
+    : critico ? '<p style="color:var(--c-bad-2)">⏸ Crítico — pausa o motorista até regularizar</p>'
+    : '<p style="color:var(--c-brand-2)">🟠 Não conforme — prazo pra regularizar</p>')
+    + '<button type="button" class="abtn' + (critico ? ' abtn--bad' : '') + '" data-acao="audit-registrar">' + (critico ? 'Confirmar pausa e registrar' : 'Registrar auditoria') + '</button></div>';
   $('auditCorpo').innerHTML = h;
   Object.keys(preservar).forEach(id => { const el = $(id); if(el && preservar[id]) el.value = preservar[id]; });
 }
@@ -892,9 +981,9 @@ async function auditRegistrar(){
   const nc = _auditAtual.itens.filter(it => !it.ok);
   const critico = nc.some(it => it.critico);
   const cel = auditPeloCelular();
-  const operadorEl = $('auditOperador'), operador = cel ? (OP.nome || 'Dispatcher (celular)') : (operadorEl ? operadorEl.value : '').trim();
+  const operadorEl = $('auditOperador'), operador = cel ? (OP.nome || 'Dispatcher (celular)') : DEMO ? 'Demonstração' : (operadorEl ? operadorEl.value : '').trim();
   if(!operador){ toast('Digite seu nome pra confirmar quem está auditando.'); return; }
-  const pinEl = $('auditPin'), pin = cel ? '' : (pinEl ? pinEl.value : '').trim();
+  const pinEl = $('auditPin'), pin = cel ? '' : DEMO ? '0000' : (pinEl ? pinEl.value : '').trim();   // v2.16.0: a demonstração não pede nome nem PIN
   if(!cel && !pin){ toast('Digite o PIN da base pra confirmar.'); return; }
   if(!cel) ls.set(CHAVE_OPERADOR, operador);
   const payload = { placa: _auditAtual.placa, motorista: _auditAtual.motorista, itens: _auditAtual.itens, operador, observacao: (($('auditObs') || {}).value || '').trim() };
@@ -978,13 +1067,12 @@ const TOUR_PASSOS = [
   { titulo:'Modo demonstração', texto:'Essa tela é uma demonstração com dados fictícios — nenhuma informação real aparece ou é enviada a lugar nenhum. Pode clicar em tudo sem medo. Vamos fazer um tour rápido pelas 3 abas?' },
   { sel:'.tabs', titulo:'Três visões da operação', texto:'"Lista" mostra as rotas do dia. "Mapa de vagas" cruza a mesma informação por vaga física no pátio. "Auditoria" mostra a situação de auditoria de cada veículo — vamos ver as três.' },
   { sel:'.painel-resumo', titulo:'Resumo e busca', texto:'Os números resumem a aba que está aberta no momento. Aqui também dá pra buscar por rota, motorista ou vaga, e aplicar filtros.' },
-  { sel:'#conteudo', titulo:'Lista de rotas', texto:'Cada card é uma rota. "📣 Chamar" fica salvo só neste aparelho. Quando a rota tem um veículo vinculado, aparece também "🔍 Auditar" bem ao lado — sem precisar abrir a aba Auditoria à parte.', acao:() => { st.vista = 'lista'; render(); } },
+  { sel:'#conteudo', titulo:'Lista de rotas', texto:'Cada card é uma rota (só pra ver). Quando a rota tem um veículo vinculado, aparece "🔍 Auditar" — sem precisar abrir a aba Auditoria à parte.', acao:() => { st.vista = 'lista'; render(); } },
   { sel:'#tabMapa', titulo:'Mapa de vagas', texto:'Essa aba mostra a mesma operação organizada por vaga — útil pra achar rápido onde cada rota está no pátio agora.', acao:() => { st.vista = 'mapa'; render(); } },
   { sel:'#tabAuditoria', titulo:'Auditoria de veículos', texto:'Aqui é o fluxo que você perguntou se é confiável. Cada veículo com rota hoje aparece com sua situação.', acao:() => { st.vista = 'auditoria'; render(); } },
   { sel:'#conteudo', titulo:'Situação de cada veículo', texto:'Estes são os 4 estados possíveis — nunca auditado, em dia, prazo vencido e pausado — com um exemplo fictício de cada um, pra você ver todos de uma vez.' },
   { sel:'#sheetAudit .sheet__panel', titulo:'Checklist de auditoria', texto:'Ao clicar em "🔍 Auditar", abre esse checklist item por item. Marcar algo como "Não conforme" pede a gravidade: Regular (dá um prazo pra regularizar) ou Crítico (pausa o motorista na hora).', acao:() => auditAbrir('DEMO-0001', 'Ana Fictícia'), espera:80 },
-  { sel:'#auditOperador', titulo:'Quem está auditando', texto:'Esse campo é a resposta pro ponto mais importante do relatório de conformidade: ele grava QUEM fez a auditoria, junto com o resto do registro no servidor. Sem ele, só dava pra provar "a base tal auditou", nunca "a pessoa tal".' },
-  { sel:'#auditPin', titulo:'PIN da base', texto:'Só quem tem o PIN da base consegue registrar ou pausar — ver a situação continua livre pra qualquer um. No modo demonstração, o PIN é sempre 0000.' },
+  { sel:'.aud-pe', titulo:'Registrar', texto:'O botão de registrar fica sempre à vista no rodapé. Quem audita é quem está com o celular ligado ao acesso do Dispatcher (sem nome nem senha pra digitar) — o registro vai com o nome dessa pessoa.' },
   { titulo:'Fim do tour', texto:'Isso foi só a demonstração — nenhum dado real foi tocado. Pode continuar clicando à vontade, ou sair quando quiser pelo aviso azul no topo ou pelo link no rodapé.', acao:() => { const sh = $('sheetAudit'); if(sh) sh.classList.remove('sheet--open'); } }
 ];
 let _tourPasso = 0;
@@ -1037,16 +1125,22 @@ function tourMontarCard(){
 let _toastT = null;
 function toast(msg, ms){ const t = $('toast'); t.textContent = msg; t.classList.add('toast--on'); clearTimeout(_toastT); _toastT = setTimeout(() => t.classList.remove('toast--on'), ms || 2800); }
 function toastLongo(msg){ toast(msg, 12000); }   // aviso que não pode passar batido
-function aplicarFonte(n){ const h = document.documentElement; h.classList.remove('fonte-1', 'fonte-2'); if(n) h.classList.add('fonte-' + n); $('btFonte').textContent = n === 2 ? 'A' : (n === 1 ? 'A++' : 'A+'); $('btFonte').setAttribute('aria-pressed', n ? 'true' : 'false'); }
-function ligarLeve(){ if(ls.get('carr_leve', '') === '0') return; document.body.classList.add('is-lite'); ls.set('carr_leve', '1'); }
+function aplicarFonte(n){ const h = document.documentElement; h.classList.remove('fonte-1', 'fonte-2'); if(n) h.classList.add('fonte-' + n); }
+function ligarLeve(){ if(PREF.leve === 'nunca' || ls.get('carr_leve', '') === '0') return; document.body.classList.add('is-lite'); ls.set('carr_leve', '1'); }
+// v2.14.0: o que a ⚙ Configuração guarda vale na hora
+function aplicarPrefs(){
+  aplicarFonte(Number(PREF.fonte) || 0); document.documentElement.classList.toggle('compacto', !!PREF.compacto);
+  if(PREF.leve === 'sempre'){ document.body.classList.add('is-lite'); ls.set('carr_leve', '1'); }
+  else if(PREF.leve === 'nunca'){ document.body.classList.remove('is-lite'); ls.set('carr_leve', '0'); }
+  else if(ls.get('carr_leve', '') === '0') ls.set('carr_leve', '');
+}
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-acao]'); if(!el) return;
   const a = el.dataset.acao;
-  if(a === 'chamar') alternarChamado(el.dataset.rota);
-  else if(a === 'vista'){ st.vista = el.dataset.v; ls.set('carr_vista', st.vista); render(); }
+  if(a === 'vista'){ st.vista = el.dataset.v; ls.set('carr_vista', st.vista); render(); }
   else if(a === 'filtro'){ st[el.dataset.f] = !st[el.dataset.f]; if(el.dataset.f === 'pend') ls.set('carr_pend', st.pend ? '1' : '0'); if(el.dataset.f === 'kangu') ls.set('carr_kangu', st.kangu ? '1' : '0'); render(); }
-  else if(a === 'fonte'){ const n = (parseInt(ls.get('carr_fonte', '0'), 10) + 1) % 3; ls.set('carr_fonte', String(n)); aplicarFonte(n); }
-  else if(a === 'lite'){ document.body.classList.remove('is-lite'); ls.set('carr_leve', '0'); toast('Modo leve desligado.'); }
+  else if(a === 'lite'){ document.body.classList.remove('is-lite'); ls.set('carr_leve', '0'); PREF.leve = 'nunca'; prefSalvar(); toast('Modo leve desligado (dá pra mudar em ⚙ Configuração).'); }
+  else if(a === 'ciclo') cicloEscolher(el.dataset.c);
   else if(a === 'privacidade'){ $('sheetPriv').classList.add('sheet--open'); }
   else if(a === 'fechar'){ const sh = el.closest('.sheet'); if(sh) sh.classList.remove('sheet--open'); }
   // v1.9.70: auditoria de veículos
@@ -1054,6 +1148,7 @@ document.addEventListener('click', e => {
   else if(a === 'audit-pausar') auditPausarAbrir(el.dataset.placa, el.dataset.motorista);
   else if(a === 'audit-pausar-confirmar') auditPausarConfirmar(el.dataset.placa, el.dataset.motorista);
   else if(a === 'audit-registrar') auditRegistrar();
+  else if(a === 'audit-obs'){ if(_auditAtual){ _auditAtual.obsAberta = true; auditRenderSheet(); const o = $('auditObs'); if(o) o.focus(); } }
   else if(a === 'audit-item'){
     const i = parseInt(el.dataset.i, 10);
     if(_auditAtual && _auditAtual.itens[i]){ _auditAtual.itens[i].ok = el.dataset.ok === '1'; auditRenderSheet(); }
@@ -1088,7 +1183,7 @@ setInterval(renderLive, 30000);
 const TESTE = /\/teste(\/|$)/i.test(location.pathname) || /(^|[?&])teste=1(&|$)/.test(location.search);
 function titulo(t){ document.title = (TESTE ? '[TESTE] ' : '') + t; }
 const OP = { secao: 'carr', tok: ls.get('bolso_tok', ''), nome: ls.get('bolso_nome', ''), d: null, dia: '', filtro: 'todas', busca: '', timer: null, erro: '', carregando: false, msgLogin: '' };
-const SECOES = { carr: ['Carregamento', 'ao vivo'], rotas: ['Rotas', 'em andamento'], alertas: ['Alertas', 'da operação'], hh: ['Hora', 'a hora'], fech: ['Fechamento', 'do dia'] };
+const SECOES = { carr: ['Carregamento', 'ao vivo'], rotas: ['Rotas', 'em andamento'], alertas: ['Alertas', 'da operação'], hh: ['Hora', 'a hora'], fech: ['Fechamento', 'do dia'], cfg: ['Configuração', 'do celular'] };
 const nf = n => Number(n || 0).toLocaleString('pt-BR');
 // v2.10.0: "deixa link pra ver a rota, se clicar direciona pro Logistics no celular" — o mesmo endereço do "Ver rota" da Torre
 const urlLog = n => 'https://envios.adminml.com/logistics/monitoring-distribution/detail/' + encodeURIComponent(String(n).split('.')[0]) + '?site=MLB';
@@ -1105,14 +1200,15 @@ async function opPost(path, corpo){
   finally{ clearTimeout(t); }
 }
 function opIr(sec){
-  if(!SECOES[sec]) sec = 'carr'; OP.secao = sec; ls.set('carr_secao', sec);
+  if(!SECOES[sec]) sec = 'carr'; if(sec === 'cfg' && OP.secao !== 'cfg') OP.voltar = OP.secao; OP.secao = sec; if(sec !== 'cfg') ls.set('carr_secao', sec);
   document.querySelectorAll('.bnav button').forEach(b => b.setAttribute('aria-current', b.dataset.sec === sec ? 'page' : 'false'));
+  const bc = $('btCfg'); if(bc){ bc.setAttribute('aria-pressed', sec === 'cfg' ? 'true' : 'false'); bc.dataset.sec = sec === 'cfg' ? (OP.voltar || 'carr') : 'cfg'; bc.setAttribute('aria-label', sec === 'cfg' ? 'Fechar a configuração' : 'Configuração'); bc.textContent = sec === 'cfg' ? '✕' : '⚙'; }
   const carr = sec === 'carr';
   $('app').classList.toggle('is-hidden', !carr); $('opView').classList.toggle('is-hidden', carr);
   document.querySelector('.footer').classList.toggle('is-hidden', !carr); $('live').classList.toggle('is-hidden', !carr);
   $('titTxt').innerHTML = esc(SECOES[sec][0]) + ' <em>' + esc(SECOES[sec][1]) + '</em>';
   titulo(SECOES[sec][0] + ' ' + BASE + ' — Kangu');
-  if(!carr) opAtualizar(); opRender(); window.scrollTo(0, 0);
+  if(!carr && sec !== 'cfg') opAtualizar(); opRender(); renderCiclos(); window.scrollTo(0, 0);
 }
 function opAgendar(){
   clearTimeout(OP.timer); if(document.hidden || DEMO || !OP.tok) return;
@@ -1135,7 +1231,7 @@ async function opEntrar(cod){
   const bt = $('opEntrarBt'); if(bt){ bt.disabled = true; bt.textContent = 'Entrando…'; }
   try{
     const j = await opPost('/bolso/entrar', { codigo: cod });
-    if(!j.ok){ if(OP.secao === 'carr') setTimeout(render, 0); OP.msgLogin = j.erro === 'muitas_tentativas' ? 'Muitas tentativas. Espere 10 minutos.' : j.erro === 'sem_acesso' ? 'O acesso de quem gerou o código não está ativo.' : 'Código errado ou vencido. Gere outro em 📱 No celular (vale 10 min, uma vez).'; opRender(); return; }
+    if(!j.ok){ if(OP.secao === 'carr') setTimeout(render, 0); OP.msgLogin = j.erro === 'celular_desligado' ? 'O celular está desligado nesta base agora (pela administração do Dispatcher).' : j.erro === 'muitas_tentativas' ? 'Muitas tentativas. Espere 10 minutos.' : j.erro === 'sem_acesso' ? 'O acesso de quem gerou o código não está ativo.' : 'Código errado ou vencido. Gere outro em 📱 No celular (vale 10 min, uma vez).'; opRender(); return; }
     OP.tok = j.token; OP.nome = j.nome || ''; ls.set('bolso_tok', j.token); ls.set('bolso_nome', OP.nome); OP.msgLogin = '';
     toast('✅ Pronto' + (OP.nome ? ', ' + OP.nome : '') + '! Este celular está ligado ao seu acesso.');
     if(OP.secao === 'carr'){ st.precisaCodigo = false; const cont = $('conteudo'); if(cont) cont.innerHTML = '<div class="empty"><span class="spinner" aria-hidden="true"></span>carregando…</div>'; atualizar(); } else opAtualizar();
@@ -1170,19 +1266,26 @@ function opStatus(){
 function opSemRetrato(){
   return '<div class="op-vazio"><b>🛰</b>Ainda não chegou o retrato da operação da <b>' + esc(BASE) + '</b>' + (OP.dia && OP.dia !== hojeSP() ? ' nesse dia' : ' hoje') + '.<br>Assim que alguém abrir o Dispatcher na base (qualquer computador), aparece aqui.</div>';
 }
+// v2.14.0: os números de um ciclo só (somados das rotas dele)
+function resumoDe(l){
+  const R = { rotas: l.length, andamento: 0, finalizadas: 0, entregues: 0, insucessos: 0, pendentes: 0, pacotes: 0, fimPrev: '' };
+  l.forEach(x => { if(x.st === 'fim') R.finalizadas++; else R.andamento++; R.entregues += x.ent || 0; R.insucessos += x.ins || 0; R.pendentes += x.pend || 0; R.pacotes += x.tot || 0;
+    if(x.st !== 'fim' && /^\d{1,2}:\d{2}$/.test(String(x.prev || '')) && x.prev > R.fimPrev) R.fimPrev = x.prev; });
+  return R;
+}
 function opKpis(R){
   return '<div class="op-kp"><div class="br"><b>' + dsTxt(R.entregues, R.insucessos) + '</b><small>DS</small></div><div class="ok"><b>' + nf(R.entregues) + '</b><small>entregues</small></div><div class="bad"><b>' + nf(R.insucessos) + '</b><small>insucessos</small></div>'
     + '<div><b>' + nf(R.pendentes) + '</b><small>pendentes</small></div><div><b>' + nf(R.andamento) + '<span style="font-size:.9rem;color:var(--c-muted)"> / ' + nf(R.rotas) + '</span></b><small>em rota</small></div><div><b>' + esc(R.fimPrev || '—') + '</b><small>fim previsto</small></div></div>';
 }
 function opRotas(){
   const r = opRetrato(); if(!r) return opSemRetrato();
-  const S = r.snap, R = S.resumo, l = S.rotas || [];
+  const S = r.snap, l = (S.rotas || []).filter(x => !CIC.sel || cicloRt(x) === CIC.sel), R = CIC.sel ? resumoDe(l) : S.resumo;
   const F = { todas: ['Todas', () => true], alerta: ['Com alerta', x => (x.al || []).length], andamento: ['Em rota', x => x.st !== 'fim'], atr: ['Atrasadas', x => x.atr], fim: ['Finalizadas', x => x.st === 'fim'] };
   const q = OP.busca.trim().toLowerCase(), f = F[OP.filtro] || F.todas;
   const vis = l.filter(f[1]).filter(x => !q || (x.id + ' ' + (x.n || '') + ' ' + x.m + ' ' + x.c).toLowerCase().indexOf(q) > -1)
     .sort((a, b) => ((b.al || []).length - (a.al || []).length) || ((b.atr ? 1 : 0) - (a.atr ? 1 : 0)) || ((a.st === 'fim') - (b.st === 'fim')) || (pct(a.ent + a.ins, a.tot) - pct(b.ent + b.ins, b.tot)));
   const NOME = { parada: 'parada', insucesso: 'insucesso alto', seguidos: 'insucessos seguidos', inativa: 'inativa', voltar: 'voltar na rota' };
-  return opKpis(R)
+  return opKpis(R, l)
     + '<div class="op-f" role="group" aria-label="Filtro">' + Object.keys(F).map(k => '<button type="button" data-acao="op-filtro" data-f="' + k + '" aria-pressed="' + (OP.filtro === k) + '">' + F[k][0] + '<span>' + l.filter(F[k][1]).length + '</span></button>').join('') + '</div>'
     + '<input class="op-busca" id="opBusca" type="search" placeholder="Buscar rota, motorista ou ciclo…" value="' + esc(OP.busca) + '" autocomplete="off">'
     + (vis.length ? vis.slice(0, 250).map(x => {
@@ -1196,9 +1299,10 @@ function opRotas(){
 }
 function opAlertas(){
   const r = opRetrato(); if(!r) return opSemRetrato();
-  const l = (r.snap.alertas || []).slice().sort((a, b) => (a.acomp - b.acomp) || (b.min - a.min));
+  const cicA = {}; (r.snap.rotas || []).forEach(x => { cicA[x.id] = cicloRt(x); });
+  const l = (r.snap.alertas || []).filter(a => !CIC.sel || (cicA[a.rota] || cicloDe(a.rota)) === CIC.sel).slice().sort((a, b) => (a.acomp - b.acomp) || (b.min - a.min));
   const IC = { parada: '⏸', insucesso: '📉', seguidos: '⛔', inativa: '📡', voltar: '🔁' }, NOME = { parada: 'Rota parada', insucesso: 'Insucesso alto', seguidos: 'Insucessos seguidos', inativa: 'Inativa no Logistic', voltar: 'Hora de voltar na rota' };
-  if(!l.length) return '<div class="op-vazio"><b>✅</b>Nenhum alerta aberto agora na <b>' + esc(BASE) + '</b>.</div>';
+  if(!l.length) return '<div class="op-vazio"><b>✅</b>Nenhum alerta aberto agora na <b>' + esc(BASE) + '</b>' + (CIC.sel ? ' no ciclo <b>' + esc(CIC.sel) + '</b>' : '') + '.</div>';
   const porNome = {}; (r.snap.rotas || []).forEach(x => { porNome[x.id] = x; });
   return l.map(a => '<div class="alc ' + esc(a.tipo) + '"><div class="ic">' + (IC[a.tipo] || '⚠') + '</div><div><b>' + esc(NOME[a.tipo] || a.tipo) + ' · rota ' + esc(a.rota) + '</b><p>👤 ' + esc(a.m || 'sem motorista') + ' — ' + esc(a.txt) + '</p>' + (a.acomp ? '<span class="ac">👀 alguém da base já está acompanhando</span>' : '') + lkLog(numRota(porNome[a.rota]) || (/^\d{5,}$/.test(String(a.rota)) ? a.rota : '')) + '</div></div>').join('')
     + '<p style="color:var(--c-dim);font-size:.78rem;text-align:center;margin-top:12px">Os alertas são os do Monitor do Dispatcher (parada, inativa, insucesso alto). Silenciar e acompanhar continua na Torre.</p>';
@@ -1220,32 +1324,79 @@ function waHtml(txt){
   const partes = String(txt || '').split('```');
   return partes.map((p, i) => i % 2 ? '<div class="rw-mono">' + esc(p.replace(/^\n/, '').replace(/\n$/, '')) + '</div>' : inl(i ? p.replace(/^\n/, '') : p).replace(/\n/g, '<br>')).join('');
 }
-function opTexto(t, nome){
+function opTexto(t, nome, pers){
   if(!t) return '<div class="op-card"><h3>' + esc(nome) + '</h3><p style="color:var(--c-muted);margin:0">O ' + esc(nome) + ' aparece aqui quando um Dispatcher da base estiver com o Dashboard aberto (ou quando alguém gerar o ' + esc(nome) + ' na Torre).</p></div>';
   OP.txt = t;
-  return '<div class="op-card"><h3>' + esc(nome) + ' · igual ao da Torre</h3><div class="wa-fundo"><div class="wa-bolha" id="opTxt">' + waHtml(t) + '</div></div>'
+  return '<div class="op-card"><h3>' + esc(nome) + (pers ? ' · personalizado' + (CIC.sel ? ' <span class="op-cic">' + esc(CIC.sel) + '</span>' : '') : ' · igual ao da Torre') + '</h3><div class="wa-fundo"><div class="wa-bolha" id="opTxt">' + waHtml(t) + '</div></div>'
     + '<div class="op-bts"><button type="button" class="pri" data-acao="op-copiar">📋 Copiar</button>' + (navigator.share ? '<button type="button" data-acao="op-compartilhar">↗ Enviar</button>' : '') + '</div>'
-    + '<p class="op-nota">O mesmo texto do botão ' + esc(nome) + ' da Torre. O nome do motorista vem abreviado (LGPD).</p></div>';
+    + '<p class="op-nota">' + (pers ? 'Montado aqui no celular com os números da operação, do jeito que está na ⚙ Configuração.' : 'O mesmo texto do botão ' + esc(nome) + ' da Torre.') + ' O nome do motorista vem abreviado (LGPD).</p></div>';
 }
 function opHH(){
   const r = opRetrato(); if(!r) return opSemRetrato();
-  return opTexto((r.snap.textos || {}).hh, 'Hora-Hora') + opGrafico(r.serie);   // v2.11.0: o texto da Torre em cima, sem os números do Monitor competindo
+  // v2.15.0: "a personalização do hora-hora seria na Torre, o celular só acompanha" — é o texto da Torre (Configurações → Hora-Hora)
+  return (CIC.sel ? '<div class="op-aviso">ℹ O Hora-Hora é o da Torre, da base toda — o ciclo <b>' + esc(CIC.sel) + '</b> vale nas outras telas.</div>' : '')
+    + opTexto((r.snap.textos || {}).hh, 'Hora-Hora') + opGrafico(r.serie);
+}
+// v2.14.0: a barra de ciclo (no topo, vale pra todas as telas)
+function ciclosDisp(){
+  const n = {}, add = (c, k) => { if(!c) return; n[c] = n[c] || {}; n[c][k] = (n[c][k] || 0) + 1; };
+  ((st.carr && st.carr.linhas) || []).forEach(l => add(cicloDe(l.rota), 'carr'));
+  Object.keys(st.odc || {}).forEach(r => add(cicloDe(r), 'odc'));
+  const r = OP.d && OP.d.retrato; ((r && r.snap && r.snap.rotas) || []).forEach(x => add(cicloRt(x), 'op'));
+  return n;
+}
+function ciclosOrdem(d){ const ks = Object.keys(d).sort((a, b) => ((CIC_ORD.indexOf(a) + 1) || 99) - ((CIC_ORD.indexOf(b) + 1) || 99) || a.localeCompare(b)); if(CIC.sel && ks.indexOf(CIC.sel) < 0) ks.push(CIC.sel); return ks; }
+function ciclosChips(cont){
+  const d = ciclosDisp(), ks = ciclosOrdem(d);
+  return '<button type="button" data-acao="ciclo" data-c="" aria-pressed="' + !CIC.sel + '">Todos</button>'
+    + ks.map(c => { const n = cont ? ((d[c] && d[c][cont]) || 0) : 0; return '<button type="button" data-acao="ciclo" data-c="' + esc(c) + '" aria-pressed="' + (CIC.sel === c) + '">' + esc(c) + (n ? '<small>' + n + '</small>' : '') + '</button>'; }).join('');
+}
+function renderCiclos(){
+  const bar = $('cicBar'); if(!bar) return;
+  const sec = OP.secao, trancado = document.body.classList.contains('is-trancado') && sec === 'carr';
+  const ks = ciclosOrdem(ciclosDisp());
+  const esconde = !BASE || sec === 'cfg' || trancado || (sec !== 'carr' && !DEMO && !OP.tok) || (ks.length < 2 && !CIC.sel);
+  bar.classList.toggle('is-hidden', esconde); if(esconde) return;
+  bar.innerHTML = '<span class="cicbar__l">Ciclo</span>' + ciclosChips(sec === 'carr' ? (st.vista === 'mapa' ? 'odc' : 'carr') : 'op');
+}
+function cicloEscolher(c){
+  CIC.sel = String(c || '').toUpperCase(); ls.set('carr_ciclo', CIC.sel);
+  if(OP.secao === 'carr') render(); else opRender();
+  renderCiclos();
+}
+// v2.14.0: ⚙ Configuração do celular
+function cfgSeg(k, ops){ return '<div class="cfg-seg" role="group">' + ops.map(o => '<button type="button" data-acao="cfg-set" data-k="' + k + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(PREF[k]) === String(o[0])) + '">' + o[1] + '</button>').join('') + '</div>'; }
+function cfgLinha(t, sub, ctl){ return '<div class="cfg-l"><div class="cfg-t"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + ctl + '</div>'; }
+function cfgCard(t, sub, corpo){ return '<section class="op-card"><h3>' + t + '</h3>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + corpo + '</section>'; }
+function opCfg(){
+  return '<div class="cfg">'
+    + cfgCard('🔁 Ciclo', 'O ciclo escolhido vale pras telas do carregamento, mapa, auditoria, rotas e alertas.',
+      cfgLinha('Ciclo agora', '', '<div class="cicbar" style="flex-wrap:wrap">' + ciclosChips('') + '</div>')
+      + cfgLinha('Ao abrir', '', cfgSeg('cicloAbrir', [['ultimo', 'Lembrar o último'], ['todos', 'Sempre Todos']])))
+    + cfgCard('⏱ Hora a hora', '', '<p style="margin:0;color:var(--c-muted);font-size:.84rem">O Hora-Hora daqui é o mesmo da Torre. O que entra no texto (título, meta, blocos, rodapé) se ajusta no Dispatcher, em <b>Configurações → Hora-Hora</b> — vale pra base toda.</p>')
+    + cfgCard('🏠 Tela inicial', 'Onde o celular abre.', cfgSeg('secaoAbrir', [['ultimo', 'Última usada'], ['carr', 'Carregamento'], ['rotas', 'Rotas'], ['alertas', 'Alertas'], ['hh', 'Hora a hora']]))
+    + cfgCard('🔠 Aparência', '', cfgLinha('Tamanho do texto', '', cfgSeg('fonte', [[0, 'Normal'], [1, 'Grande'], [2, 'Maior']])) + cfgLinha('Cartões compactos', 'mais rotas por tela', cfgSeg('compacto', [['false', 'Não'], ['true', 'Sim']])))
+    + cfgCard('📶 Internet e bateria', '', cfgLinha('Modo leve', 'sem animações e atualiza mais devagar — gasta menos bateria e internet. No automático, liga sozinho quando a internet está fraca.', cfgSeg('leve', [['auto', 'Automático'], ['sempre', 'Ligado'], ['nunca', 'Desligado']])))
+    + cfgCard('👤 Este celular', '', (DEMO ? '<p style="margin:0;color:var(--c-muted)">Demonstração — nada aqui é salvo no servidor.</p>' : OP.tok ? '<p style="margin:0">Ligado ao acesso de <b>' + esc(OP.nome || '—') + '</b>.</p><button type="button" class="cfg-btn cfg-btn--bad" data-acao="op-sair">Sair deste celular</button>' : '<p style="margin:0;color:var(--c-muted)">Ainda não entrou com o código da Torre.</p>')
+      + '<p class="cfg-rod"><button type="button" data-acao="privacidade">Privacidade</button> · página 2.17.0 · ajustes de visualização salvos só neste aparelho</p>')
+    + '<button type="button" class="cfg-reset" data-acao="cfg-padrao">Voltar tudo ao padrão</button></div>';
 }
 function opFech(){
   const r = opRetrato(); if(!r) return opSemRetrato();
-  const R = r.snap.resumo, ab = R.rotas - R.finalizadas;
-  return '<div class="op-fst">' + (ab > 0 ? '⏳ Parcial · ' + nf(ab) + ' rota' + (ab > 1 ? 's' : '') + ' em aberto' : '✅ Dia fechado') + '</div>'
+  const R = CIC.sel ? resumoDe((r.snap.rotas || []).filter(x => cicloRt(x) === CIC.sel)) : r.snap.resumo, ab = R.rotas - R.finalizadas;
+  return '<div class="op-fst">' + (CIC.sel ? '<b>' + esc(CIC.sel) + '</b> · ' : '') + (ab > 0 ? '⏳ Parcial · ' + nf(ab) + ' rota' + (ab > 1 ? 's' : '') + ' em aberto' : '✅ ' + (CIC.sel ? 'Ciclo fechado' : 'Dia fechado')) + '</div>'
+    + (CIC.sel ? '<div class="op-aviso">ℹ O Fechamento abaixo é o texto da Torre, da base toda.</div>' : '')
     + opTexto((r.snap.textos || {}).fech, 'Fechamento');
 }
 function opRender(){
   const v = $('opView'); if(!v || OP.secao === 'carr'){ opBadge(); return; }
   const foco = document.activeElement && document.activeElement.id === 'opBusca', pos = foco ? document.activeElement.selectionStart : 0;
   let html = '';
-  if(!DEMO && !OP.tok) html = opLogin();
+  if(OP.secao === 'cfg') html = opCfg();
+  else if(!DEMO && !OP.tok) html = opLogin();
   else if(!OP.d) html = '<div class="op-vazio"><span class="spinner" aria-hidden="true"></span> buscando a operação…</div>';
-  else html = opStatus() + (OP.secao === 'rotas' ? opRotas() : OP.secao === 'alertas' ? opAlertas() : OP.secao === 'hh' ? opHH() : opFech())
-    + (DEMO ? '' : '<button type="button" class="op-sair" data-acao="op-sair">Sair deste celular' + (OP.nome ? ' (' + esc(OP.nome) + ')' : '') + '</button>');
-  v.innerHTML = html; opBadge();
+  else html = opStatus() + (OP.secao === 'rotas' ? opRotas() : OP.secao === 'alertas' ? opAlertas() : OP.secao === 'hh' ? opHH() : opFech());
+  v.innerHTML = html; opBadge(); renderCiclos();
   const b = $('opBusca'); if(b){ b.addEventListener('input', () => { OP.busca = b.value; clearTimeout(OP._bt); OP._bt = setTimeout(opRender, 150); }); if(foco){ b.focus(); try{ b.setSelectionRange(pos, pos); }catch(_){} } }
   ligarCod();
 }
@@ -1274,6 +1425,8 @@ document.addEventListener('click', e => {
   else if(a === 'op-entrar'){ const c = $('opCod'); opEntrar(c ? c.value : ''); }
   else if(a === 'op-sair'){ if(confirm('Sair deste celular? Pra entrar de novo, gere outro código na Torre.')) opSair(); }
   else if(a === 'op-filtro'){ OP.filtro = el.dataset.f; opRender(); }
+  else if(a === 'cfg-set'){ const k = el.dataset.k, v = el.dataset.v; PREF[k] = (k === 'fonte') ? Number(v) : (k === 'compacto' ? v === 'true' : v); prefSalvar(); aplicarPrefs(); opRender(); toast('✓ Salvo neste celular.', 1400); }
+  else if(a === 'cfg-padrao'){ if(!confirm('Voltar todos os ajustes deste celular ao padrão?')) return; Object.keys(CFG_PAD).forEach(k => { PREF[k] = CFG_PAD[k]; }); prefSalvar(); aplicarPrefs(); opRender(); toast('Ajustes de volta ao padrão.'); }
   else if(a === 'op-dia'){ OP.dia = el.dataset.dia === hojeSP() ? '' : el.dataset.dia; OP.d = null; opRender(); opAtualizar(); }
   else if(a === 'op-copiar'){ const t = OP.txt || ''; try{ navigator.clipboard.writeText(t).then(() => toast('📋 Copiado — cole no grupo.'), () => toast('Não consegui copiar.')); }catch(_){ toast('Não consegui copiar.'); } }
   else if(a === 'op-compartilhar'){ const t = OP.txt || ''; try{ navigator.share({ text: t }).catch(() => {}); }catch(_){} }
@@ -1286,7 +1439,7 @@ setInterval(() => { if(OP.secao !== 'carr' && !document.hidden) opRender(); }, 6
    ===================================================================== */
 (function iniciar(){
   if(TESTE){ $('testeFaixa').hidden = false; $('tagTeste').hidden = false; titulo('Carregamento ao vivo — Kangu'); }
-  aplicarFonte(parseInt(ls.get('carr_fonte', '0'), 10) || 0);
+  aplicarPrefs();
   if(ls.get('carr_leve', '') === '1') document.body.classList.add('is-lite');
   try{ const c = navigator.connection; if(c && (c.saveData || /(^|\s)(slow-2g|2g)$/.test(c.effectiveType || ''))) ligarLeve(); }catch(_){}
   if(!BASE){
@@ -1308,7 +1461,7 @@ setInterval(() => { if(OP.secao !== 'carr' && !document.hidden) opRender(); }, 6
   $('bnav').classList.remove('is-hidden');
   const mc = String(location.hash || '').match(/c=(\d{6})/);
   if(mc && !DEMO){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(_){} opIr('rotas'); opEntrar(mc[1]); }
-  else { opIr(ls.get('carr_secao', 'carr')); if(OP.tok && OP.secao === 'carr') opAtualizar(); }
+  else { opIr(PREF.secaoAbrir && PREF.secaoAbrir !== 'ultimo' ? PREF.secaoAbrir : ls.get('carr_secao', 'carr')); if(OP.tok && OP.secao === 'carr') opAtualizar(); }
 })();
 </script>
 </body>
